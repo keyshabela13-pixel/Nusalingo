@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" style="font-size: 16px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusalingo - Quiz Budaya & Bahasa Inggris</title>
+    <style>
+        [data-theme="dark"] {
+            --primary: #5c2c16;
+            --secondary: #b86b3b;
+            --accent: #d4a373;
+            --text: #fefae0;
+            --text-muted: #ccd5ae;
+            --card-bg: rgba(43, 28, 20, 0.9);
+            --card-hover: rgba(58, 38, 27, 0.95);
+            --nav-bg: rgba(92, 44, 22, 0.95);
+            --body-gradient: linear-gradient(rgba(43, 28, 20, 0.4), rgba(30, 18, 10, 0.5));
+            --chip-bg: rgba(92, 44, 22, 0.85);
+            --chip-active: #b86b3b;
+            --num-default: rgba(254, 250, 224, 0.12);
+        }
+
+        [data-theme="light"] {
+            --primary: #8d5b4c;
+            --secondary: #a65d37;
+            --accent: #b0572b;
+            --text: #2b1c14;
+            --text-muted: #5c4033;
+            --card-bg: rgba(255, 253, 245, 0.92);
+            --card-hover: rgba(255, 255, 255, 0.98);
+            --nav-bg: rgba(245, 235, 220, 0.95);
+            --body-gradient: linear-gradient(rgba(240, 230, 210, 0.4), rgba(220, 205, 185, 0.5));
+            --chip-bg: rgba(220, 205, 185, 0.85);
+            --chip-active: #a65d37;
+            --num-default: rgba(43, 28, 20, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background 0.3s, color 0.3s; }
+        
+        body {
+            background: var(--body-gradient), url('background2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        nav {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; letter-spacing: 1px; color: var(--accent); }
+        .nav-links { list-style: none; display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; transition: color 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .personalization-controls {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            background: rgba(0,0,0,0.15);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+        }
+        .control-btn {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .control-btn:hover { background: var(--accent); color: white; }
+
+        .container { max-width: 1150px; margin: 2.5rem auto; padding: 0 1.2rem; flex: 1; width: 100%; }
+        .section-title { text-align: center; margin-bottom: 2rem; color: var(--accent); font-size: 2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+
+        /* Layout Utama: Soal di Kiri, Daftar Soal di Kanan */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 310px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 163, 115, 0.25);
+            padding: 2.2rem;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.4);
+        }
+        
+        .quiz-progress {
+            font-size: 0.95rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 1rem 1.2rem;
+            margin: 0.8rem 0;
+            background: rgba(254, 250, 224, 0.08);
+            color: var(--text);
+            border: 2px solid rgba(212, 163, 115, 0.3);
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .quiz-option:hover { border-color: var(--accent); background: rgba(184, 107, 59, 0.3); }
+        .quiz-option.selected { background: rgba(184, 107, 59, 0.55); border-color: var(--accent); font-weight: bold; }
+        
+        /* Kontrol Tombol Bawah (Kembali - Ragu-ragu - Lanjut) */
+        .quiz-controls {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            background: rgba(212, 163, 115, 0.15);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 0.85rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            flex: 1;
+            min-width: 110px;
+        }
+        .btn-nav:hover { background: var(--accent); color: #2b1c14; }
+
+        .btn-doubt {
+            background: rgba(234, 179, 8, 0.18);
+            color: #facc15;
+            border: 1.5px solid #eab308;
+            padding: 0.85rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            flex: 1;
+            min-width: 120px;
+        }
+        .btn-doubt:hover {
+            background: rgba(234, 179, 8, 0.35);
+        }
+        .btn-doubt.active-doubt {
+            background: #eab308;
+            color: #1c1917;
+            border-color: #fef08a;
+            box-shadow: 0 0 10px rgba(234, 179, 8, 0.5);
+        }
+
+        .btn-submit {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-submit:hover { background: #9c572e; }
+
+        /* Sidebar Daftar Soal */
+        .sidebar-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 163, 115, 0.25);
+            padding: 1.4rem;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .sidebar-title {
+            text-align: center;
+            color: var(--accent);
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.45rem;
+            max-height: 340px;
+            overflow-y: auto;
+            padding: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .question-grid::-webkit-scrollbar { width: 6px; }
+        .question-grid::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 4px; }
+        .question-grid::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+        .q-num-btn {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 6px;
+            border: 1.5px solid rgba(212, 163, 115, 0.3);
+            background: var(--num-default);
+            color: var(--text);
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+        }
+        .q-num-btn:hover { border-color: var(--accent); transform: scale(1.05); }
+
+        /* 1. Status Sudah Dijawab (Hijau) */
+        .q-num-btn.answered {
+            background: #2e7d32;
+            border-color: #66bb6a;
+            color: #ffffff;
+        }
+
+        /* 2. Status Ragu-ragu (Kuning Emas + Tanda ?) */
+        .q-num-btn.doubtful {
+            background: #eab308;
+            border-color: #fef08a;
+            color: #1c1917;
+        }
+        .q-num-btn.doubtful::after {
+            content: "?";
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #fef08a;
+            color: #1c1917;
+            border: 1px solid #ca8a04;
+            font-size: 0.65rem;
+            font-weight: 900;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* 3. Status Dilewati / Belum Dijawab (Oranye Kemerahan + Tanda !) */
+        .q-num-btn.skipped {
+            background: #c2410c;
+            border-color: #fb923c;
+            color: #ffffff;
+        }
+        .q-num-btn.skipped::after {
+            content: "!";
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #fb923c;
+            color: #1c1917;
+            border: 1px solid #9a3412;
+            font-size: 0.65rem;
+            font-weight: 900;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* Bingkai Aktif Soal Saat Ini */
+        .q-num-btn.active {
+            outline: 2.5px solid #ffffff;
+            outline-offset: 1px;
+            transform: scale(1.06);
+            z-index: 2;
+        }
+
+        .legend {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            border-top: 1px solid rgba(212, 163, 115, 0.2);
+            padding-top: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .legend-item { display: flex; align-items: center; gap: 0.55rem; }
+        .badge-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            font-weight: 900;
+        }
+        .badge-green { background: #2e7d32; color: #fff; }
+        .badge-yellow { background: #eab308; color: #1c1917; }
+        .badge-orange { background: #c2410c; color: #fff; }
+        .badge-gray { background: #6b7280; color: #fff; }
+
+        #result {
+            margin-top: 1rem;
+            padding: 2rem;
+            border-radius: 12px;
+            background: rgba(96, 108, 56, 0.35);
+            border: 1px solid #606c38;
+            color: var(--text);
+            display: none;
+            text-align: center;
+        }
+        #result h3 { font-size: 1.6rem; margin-bottom: 0.8rem; color: var(--accent); }
+
+        footer { text-align: center; padding: 2rem; background: rgba(20, 12, 8, 0.9); color: #ccd5ae; margin-top: 4rem; border-top: 1px solid rgba(212, 163, 115, 0.2); width: 100%; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Nusalingo</div>
+        <ul class="nav-links">
+            <li><a href="Beranda.html" data-id="Beranda" data-en="Home">Beranda</a></li>
+            <li><a href="Jelajahi Provinsi.html" data-id="Jelajahi Provinsi" data-en="Explore Province">Jelajahi Provinsi</a></li>
+            <li><a onclick="toggleLanguage()" id="bilingual-nav" data-id="Bilingual (ID)" data-en="Bilingual (EN)">Bilingual (ID)</a></li>
+            <li><a href="Pencarian.html" data-id="Pencarian" data-en="Search">Pencarian</a></li>
+            <li><a href="Quiz.html" data-id="Quiz" data-en="Quiz">Quiz</a></li>
+        </ul>
+        <div class="personalization-controls">
+            <button class="control-btn" onclick="toggleTheme()" title="Ganti Mode Gelap/Terang">🌓 Theme</button>
+            <button class="control-btn" onclick="changeFontSize('decrease')" title="Kecilkan Teks">A-</button>
+            <button class="control-btn" onclick="changeFontSize('increase')" title="Besarkan Teks">A+</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title" data-id="Quiz Budaya Nusantara & Bahasa Inggris (100 Soal)" data-en="Nusantara Culture & English Quiz (100 Questions)">Quiz Budaya Nusantara & Bahasa Inggris (100 Soal)</h2>
+        
+        <div id="quizLayout" class="quiz-layout">
+            <!-- Kartu Soal Utama -->
+            <div class="quiz-card">
+                <div class="quiz-progress">
+                    <span id="questionNum">Soal 1 dari 100</span>
+                    <span id="categoryName" style="font-style: italic; color: var(--text-muted);">Geografi & Wisata Nusantara</span>
+                </div>
+
+                <h3 id="questionText" style="margin-bottom: 1.5rem; font-size: 1.25rem;"></h3>
+                
+                <div id="optionsContainer">
+                    <button class="quiz-option" onclick="selectOption(0)"></button>
+                    <button class="quiz-option" onclick="selectOption(1)"></button>
+                    <button class="quiz-option" onclick="selectOption(2)"></button>
+                </div>
+
+                <div class="quiz-controls">
+                    <button class="btn-nav" id="btnPrev" onclick="prevQuestion()" data-id="← Kembali" data-en="← Previous">&larr; Kembali</button>
+                    <button class="btn-doubt" id="btnDoubt" onclick="toggleDoubt()">? Ragu-ragu</button>
+                    <button class="btn-nav" id="btnNext" onclick="nextQuestion()" data-id="Lanjut →" data-en="Next →">Lanjut &rarr;</button>
+                </div>
+            </div>
+
+            <!-- Panel Daftar Soal di Pinggir -->
+            <div class="sidebar-card">
+                <div class="sidebar-title" data-id="DAFTAR SOAL" data-en="QUESTION LIST">DAFTAR SOAL</div>
+                <div class="question-grid" id="questionGrid"></div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <span class="badge-dot badge-green">✓</span>
+                        <span data-id="Sudah dijawab" data-en="Answered">Sudah dijawab</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="badge-dot badge-yellow">?</span>
+                        <span data-id="Ragu-ragu" data-en="Doubtful">Ragu-ragu</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="badge-dot badge-orange">!</span>
+                        <span data-id="Dilewati (Belum dijawab)" data-en="Skipped (Unanswered)">Dilewati (Belum dijawab)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="badge-dot badge-gray">-</span>
+                        <span data-id="Belum dibuka" data-en="Not visited">Belum dibuka</span>
+                    </div>
+                </div>
+
+                <button class="btn-submit" id="btnSubmitSide" onclick="submitQuiz()" data-id="Kirim Semua Jawaban" data-en="Submit All Answers">Kirim Semua Jawaban</button>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Nusalingo.</p>
+    </footer>
+
+    <script>
+        let currentLang = 'ID';
+        let currentQuestion = 0;
+        const TOTAL_QUESTIONS = 100;
+        let userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+        let doubtfulQuestions = new Array(TOTAL_QUESTIONS).fill(false);
+        let visitedQuestions = new Array(TOTAL_QUESTIONS).fill(false);
+        visitedQuestions[0] = true;
+
+        const questionsData = [
+            // --- KATEGORI 1: GEOGRAFI & WISATA NUSANTARA (1 - 15) ---
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "1. Pulau manakah di Indonesia yang dikenal dengan julukan Pulau Seribu Masjid?",
+                qEN: "1. Which island in Indonesia is known as the Island of a Thousand Mosques?",
+                optionsID: ["A. Pulau Bali", "B. Pulau Lombok", "C. Pulau Madura"],
+                optionsEN: ["A. Bali Island", "B. Lombok Island", "C. Madura Island"],
+                answer: 1
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "2. Provinsi manakah letak destinasi wisata bahari dunia Raja Ampat?",
+                qEN: "2. In which province is the world-class marine tourism destination Raja Ampat located?",
+                optionsID: ["A. Papua Barat Daya", "B. Maluku Utara", "C. Sulawesi Utara"],
+                optionsEN: ["A. Southwest Papua", "B. North Maluku", "C. North Sulawesi"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "3. Danau vulkanik terbesar di Asia Tenggara yang terletak di Sumatera Utara adalah...",
+                qEN: "3. The largest volcanic lake in Southeast Asia located in North Sumatra is...",
+                optionsID: ["A. Danau Toba", "B. Danau Singkarak", "C. Danau Sentani"],
+                optionsEN: ["A. Lake Toba", "B. Lake Singkarak", "C. Lake Sentani"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "4. Gunung berapi aktif tertinggi di pulau Jawa terletak di provinsi...",
+                qEN: "4. The highest active volcano on Java island is located in the province of...",
+                optionsID: ["A. Jawa Barat (Gn. Ciremai)", "B. Jawa Timur (Gn. Semeru)", "C. Jawa Tengah (Gn. Slamet)"],
+                optionsEN: ["A. West Java (Mt. Ciremai)", "B. East Java (Mt. Semeru)", "C. Central Java (Mt. Slamet)"],
+                answer: 1
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "5. Selat yang memisahkan antara Pulau Jawa dan Pulau Bali adalah...",
+                qEN: "5. The strait separating Java Island and Bali Island is...",
+                optionsID: ["A. Selat Sunda", "B. Selat Bali", "C. Selat Madura"],
+                optionsEN: ["A. Sunda Strait", "B. Bali Strait", "C. Madura Strait"],
+                answer: 1
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "6. Kota di Indonesia yang dijuluki sebagai Kota Kembang adalah...",
+                qEN: "6. The city in Indonesia nicknamed the Flower City is...",
+                optionsID: ["A. Bandung", "B. Malang", "C. Bogor"],
+                optionsEN: ["A. Bandung", "B. Malang", "C. Bogor"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "7. Taman Nasional Komodo secara administratif terletak di wilayah provinsi...",
+                qEN: "7. Komodo National Park is administratively located in the province of...",
+                optionsID: ["A. Nusa Tenggara Timur", "B. Nusa Tenggara Barat", "C. Sulawesi Selatan"],
+                optionsEN: ["A. East Nusa Tenggara", "B. West Nusa Tenggara", "C. South Sulawesi"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "8. Puncak tertinggi di Indonesia yang diselimuti salju abadi di Papua adalah...",
+                qEN: "8. The highest peak in Indonesia covered with eternal snow in Papua is...",
+                optionsID: ["A. Puncak Jaya (Carstensz)", "B. Gunung Kerinci", "C. Gunung Rinjani"],
+                optionsEN: ["A. Puncak Jaya (Carstensz)", "B. Mount Kerinci", "C. Mount Rinjani"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "9. Candi Borobudur yang merupakan candi Buddha terbesar di dunia terletak di kabupaten...",
+                qEN: "9. Borobudur Temple, the largest Buddhist temple in the world, is located in the regency of...",
+                optionsID: ["A. Sleman", "B. Magelang", "C. Klaten"],
+                optionsEN: ["A. Sleman", "B. Magelang", "C. Klaten"],
+                answer: 1
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "10. Sungai terpanjang di Indonesia yang terletak di Kalimantan Barat adalah...",
+                qEN: "10. The longest river in Indonesia located in West Kalimantan is...",
+                optionsID: ["A. Sungai Mahakam", "B. Sungai Kapuas", "C. Sungai Barito"],
+                optionsEN: ["A. Mahakam River", "B. Kapuas River", "C. Barito River"],
+                answer: 1
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "11. Taman Laut Bunaken yang terkenal dengan keindahan terumbu karangnya berada di provinsi...",
+                qEN: "11. Bunaken Marine Park, famous for its coral reefs, is located in the province of...",
+                optionsID: ["A. Sulawesi Utara", "B. Sulawesi Tenggara", "C. Gorontalo"],
+                optionsEN: ["A. North Sulawesi", "B. Southeast Sulawesi", "C. Gorontalo"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "12. Danau tiga warna yang memukau di Pulau Flores, NTT adalah...",
+                qEN: "12. The stunning three-colored crater lake on Flores Island, NTT is...",
+                optionsID: ["A. Danau Kelimutu", "B. Danau Maninjau", "C. Danau Poso"],
+                optionsEN: ["A. Lake Kelimutu", "B. Lake Maninjau", "C. Lake Poso"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "13. Kota di Kalimantan Barat yang dilalui tepat oleh garis khatulistiwa adalah...",
+                qEN: "13. The city in West Kalimantan crossed directly by the equator line is...",
+                optionsID: ["A. Pontianak", "B. Samarinda", "C. Banjarmasin"],
+                optionsEN: ["A. Pontianak", "B. Samarinda", "C. Banjarmasin"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "14. Gunung berapi tertinggi di Pulau Sumatera yang terletak di Jambi adalah...",
+                qEN: "14. The highest volcano on Sumatra Island located in Jambi is...",
+                optionsID: ["A. Gunung Kerinci", "B. Gunung Sinabung", "C. Gunung Dempo"],
+                optionsEN: ["A. Mount Kerinci", "B. Mount Sinabung", "C. Mount Dempo"],
+                answer: 0
+            },
+            {
+                catID: "Geografi & Wisata Nusantara", catEN: "Geography & Nusantara Tourism",
+                qID: "15. Kawah Ijen yang terkenal dengan fenomena api biru (blue fire) terletak di provinsi...",
+                qEN: "15. Ijen Crater, famous for its blue fire phenomenon, is located in the province of...",
+                optionsID: ["A. Jawa Timur", "B. Bali", "C. Jawa Tengah"],
+                optionsEN: ["A. East Java", "B. Bali", "C. Central Java"],
+                answer: 0
+            },
+
+            // --- KATEGORI 2: SEJARAH & PAHLAWAN NASIONAL (16 - 30) ---
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "16. Siapakah tokoh yang menjahit Bendera Pusaka Sang Saka Merah Putih?",
+                qEN: "16. Who was the figure that sewed the sacred red and white heirloom flag?",
+                optionsID: ["A. Cut Nyak Dien", "B. Fatmawati", "C. Raden Ajeng Kartini"],
+                optionsEN: ["A. Cut Nyak Dien", "B. Fatmawati", "C. Raden Ajeng Kartini"],
+                answer: 1
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "17. Organisasi pergerakan nasional pertama di Indonesia yang berdiri pada 20 Mei 1908 adalah...",
+                qEN: "17. The first national movement organization in Indonesia founded on May 20, 1908 is...",
+                optionsID: ["A. Budi Utomo", "B. Sarekat Islam", "C. Indische Partij"],
+                optionsEN: ["A. Budi Utomo", "B. Sarekat Islam", "C. Indische Partij"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "18. Pahlawan nasional asal Aceh yang memimpin perang gerilya melawan kolonial Belanda adalah...",
+                qEN: "18. National hero from Aceh who led guerrilla warfare against Dutch colonial is...",
+                optionsID: ["A. Pangeran Diponegoro", "B. Teuku Umar", "C. Sultan Hasanuddin"],
+                optionsEN: ["A. Prince Diponegoro", "B. Teuku Umar", "C. Sultan Hasanuddin"],
+                answer: 1
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "19. Perjanjian pengakuan kedaulatan Republik Indonesia Serikat oleh Belanda tahun 1949 dinamakan...",
+                qEN: "19. The agreement recognizing sovereignty of the United States of Indonesia by Dutch in 1949 is...",
+                optionsID: ["A. Perjanjian Linggarjati", "B. Perjanjian Renville", "C. Konferensi Meja Bundar"],
+                optionsEN: ["A. Linggarjati Agreement", "B. Renville Agreement", "C. Round Table Conference"],
+                answer: 2
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "20. Di kota manakah Bung Karno dan Bung Hatta sempat diamankan sebelum pembacaan proklamasi (Peristiwa Rengasdengklok)?",
+                qEN: "20. In which town were Sukarno and Hatta sequestered prior to the proclamation (Rengasdengklok Incident)?",
+                optionsID: ["A. Karawang", "B. Rangkasbitung", "C. Bogor"],
+                optionsEN: ["A. Karawang", "B. Rangkasbitung", "C. Bogor"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "21. Tokoh pencipta lagu kebangsaan 'Indonesia Raya' adalah...",
+                qEN: "21. The composer of the national anthem 'Indonesia Raya' is...",
+                optionsID: ["A. W.R. Supratman", "B. Ismail Marzuki", "C. H. Mutahar"],
+                optionsEN: ["A. W.R. Supratman", "B. Ismail Marzuki", "C. H. Mutahar"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "22. Kongres Pemuda II yang menghasilkan Sumpah Pemuda diselenggarakan pada tanggal...",
+                qEN: "22. The Second Youth Congress that resulted in the Youth Pledge was held on...",
+                optionsID: ["A. 28 Oktober 1928", "B. 17 Agustus 1945", "C. 1 Juni 1945"],
+                optionsEN: ["A. October 28, 1928", "B. August 17, 1945", "C. June 1, 1945"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "23. Julukan 'Ayam Jantan dari Timur' diberikan Belanda kepada pahlawan asal Makassar yaitu...",
+                qEN: "23. The nickname 'Rooster of the East' was given by the Dutch to the hero from Makassar...",
+                optionsID: ["A. Sultan Hasanuddin", "B. Pattimura", "C. Sultan Ageng Tirtayasa"],
+                optionsEN: ["A. Sultan Hasanuddin", "B. Pattimura", "C. Sultan Ageng Tirtayasa"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "24. Siapakah tokoh pendiri Taman Siswa yang dijuluki Bapak Pendidikan Nasional?",
+                qEN: "24. Who was the founder of Taman Siswa nicknamed the Father of National Education?",
+                optionsID: ["A. Ki Hajar Dewantara", "B. Dr. Sutomo", "C. H.O.S. Tjokroaminoto"],
+                optionsEN: ["A. Ki Hajar Dewantara", "B. Dr. Sutomo", "C. H.O.S. Tjokroaminoto"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "25. Pertempuran besar di Surabaya pada 10 November 1945 diperingati setiap tahun sebagai...",
+                qEN: "25. The major battle in Surabaya on November 10, 1945 is commemorated annually as...",
+                optionsID: ["A. Hari Pahlawan", "B. Hari Kebangkitan Nasional", "C. Hari Kesaktian Pancasila"],
+                optionsEN: ["A. Heroes' Day", "B. National Awakening Day", "C. Pancasila Sanctity Day"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "26. Kerajaan Hindu tertua di Indonesia yang terletak di Kalimantan Timur adalah...",
+                qEN: "26. The oldest Hindu kingdom in Indonesia located in East Kalimantan is...",
+                optionsID: ["A. Kerajaan Kutai", "B. Kerajaan Tarumanegara", "C. Kerajaan Majapahit"],
+                optionsEN: ["A. Kutai Kingdom", "B. Tarumanegara Kingdom", "C. Majapahit Kingdom"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "27. Mahapatih Kerajaan Majapahit yang terkenal dengan Sumpah Palapa adalah...",
+                qEN: "27. The Prime Minister of Majapahit Kingdom famous for the Palapa Oath is...",
+                optionsID: ["A. Gajah Mada", "B. Hayam Wuruk", "C. Ken Arok"],
+                optionsEN: ["A. Gajah Mada", "B. Hayam Wuruk", "C. Ken Arok"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "28. Buku 'Habis Gelap Terbitlah Terang' merupakan kumpulan surat dari pahlawan emansipasi wanita...",
+                qEN: "28. The book 'Out of Dark Comes Light' is a collection of letters from women's emancipation hero...",
+                optionsID: ["A. R.A. Kartini", "B. Dewi Sartika", "C. Cut Meutia"],
+                optionsEN: ["A. R.A. Kartini", "B. Dewi Sartika", "C. Cut Meutia"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "29. Panglima Besar Tentara Nasional Indonesia pertama yang memimpin perang gerilya adalah...",
+                qEN: "29. The first Commander-in-Chief of the Indonesian National Armed Forces who led guerrilla warfare is...",
+                optionsID: ["A. Jenderal Soedirman", "B. Jenderal Ahmad Yani", "C. Jenderal Gatot Soebroto"],
+                optionsEN: ["A. General Soedirman", "B. General Ahmad Yani", "C. General Gatot Soebroto"],
+                answer: 0
+            },
+            {
+                catID: "Sejarah & Pahlawan Nasional", catEN: "History & National Heroes",
+                qID: "30. Siapakah pengetik naskah asli Proklamasi Kemerdekaan Indonesia?",
+                qEN: "30. Who typed the original manuscript of the Indonesian Proclamation of Independence?",
+                optionsID: ["A. Sayuti Melik", "B. Wikana", "C. Sukarni"],
+                optionsEN: ["A. Sayuti Melik", "B. Wikana", "C. Sukarni"],
+                answer: 0
+            },
+
+            // --- KATEGORI 3: KULINER & GASTRONOMI INDONESIA (31 - 45) ---
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "31. Dari daerah manakah asal makanan tradisional Gudeg?",
+                qEN: "31. From which region does the traditional food Gudeg originate?",
+                optionsID: ["A. Yogyakarta", "B. Padang", "C. Palembang"],
+                optionsEN: ["A. Yogyakarta", "B. Padang", "C. Palembang"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "32. Makanan tradisional Pempek asal Palembang umumnya terbuat dari bahan utama...",
+                qEN: "32. Palembang's traditional Pempek food is generally made from the main ingredients of...",
+                optionsID: ["A. Ayam dan Tepung", "B. Ikan dan Sagu", "C. Daging Sapi dan Ketan"],
+                optionsEN: ["A. Chicken and Flour", "B. Fish and Sago", "C. Beef and Glutinous Rice"],
+                answer: 1
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "33. Bubur Manado (Tinutuan) adalah kuliner khas yang kaya akan sayuran bernutrisi tinggi berasal dari Sulawesi...",
+                qEN: "33. Manado Porridge (Tinutuan) is a nutritious vegetable-rich culinary specialty originating from... Sulawesi.",
+                optionsID: ["A. Sulawesi Selatan", "B. Sulawesi Utara", "C. Sulawesi Tenggara"],
+                optionsEN: ["A. South Sulawesi", "B. North Sulawesi", "C. Southeast Sulawesi"],
+                answer: 1
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "34. Rempah khas Maluku yang menjadi incaran bangsa barat di jalur rempah kuno adalah...",
+                qEN: "34. Maluku's signature spices targeted by Western nations on the ancient spice route are...",
+                optionsID: ["A. Pala dan Cengkih", "B. Lada dan Jahe", "C. Kayu Manis dan Ketumbar"],
+                optionsEN: ["A. Nutmeg and Cloves", "B. Pepper and Ginger", "C. Cinnamon and Coriander"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "35. Makanan pokok pengganti beras bagi masyarakat adat di pedalaman Papua adalah...",
+                qEN: "35. The staple food replacing rice for indigenous communities in inland Papua is...",
+                optionsID: ["A. Jagung", "B. Sagu", "C. Ubi Jalar"],
+                optionsEN: ["A. Corn", "B. Sago", "C. Sweet Potato"],
+                answer: 1
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "36. Rendang adalah makanan tradisional suku Minangkabau yang dinobatkan sebagai salah satu makanan terlezat di dunia. Apa bahan dasar utamanya?",
+                qEN: "36. Rendang is a traditional Minangkabau food named one of the world's most delicious foods. What is its main ingredient?",
+                optionsID: ["A. Daging Sapi", "B. Daging Ayam", "C. Ikan Tuna"],
+                optionsEN: ["A. Beef", "B. Chicken", "C. Tuna Fish"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "37. Soto Betawi merupakan kuliner sup daging berkuah santan atau susu khas dari...",
+                qEN: "37. Soto Betawi is a specialty meat soup culinary dish with coconut milk or milk broth originating from...",
+                optionsID: ["A. DKI Jakarta", "B. Jawa Tengah", "C. Jawa Timur"],
+                optionsEN: ["A. DKI Jakarta", "B. Central Java", "C. East Java"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "38. Rawon adalah sup daging berkuah hitam pekat khas Jawa Timur yang warna hitamnya berasal dari bumbu...",
+                qEN: "38. Rawon is a dark-broth beef soup from East Java whose black color comes from the spice...",
+                optionsID: ["A. Kluwek", "B. Kunyit", "C. Kemiri"],
+                optionsEN: ["A. Kluwek (Black Nut)", "B. Turmeric", "C. Candlenut"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "39. Makanan khas Bali berupa sate daging cincang yang dililitkan pada batang serai atau bambu pipih disebut...",
+                qEN: "39. Balinese specialty satay made of minced meat wrapped around lemongrass sticks is called...",
+                optionsID: ["A. Sate Lilit", "B. Sate Maranggi", "C. Sate Taichan"],
+                optionsEN: ["A. Sate Lilit", "B. Sate Maranggi", "C. Sate Taichan"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "40. Kerak Telor merupakan jajanan legendaris khas masyarakat...",
+                qEN: "40. Kerak Telor is a legendary traditional snack originating from...",
+                optionsID: ["A. Betawi (Jakarta)", "B. Banjar", "C. Bugis"],
+                optionsEN: ["A. Betawi (Jakarta)", "B. Banjar", "C. Bugis"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "41. Minuman tradisional hangat khas Jawa Barat yang terbuat dari gula aren, santan, dan jahe adalah...",
+                qEN: "41. Traditional warm drink from West Java made of palm sugar, coconut milk, and ginger is...",
+                optionsID: ["A. Bajigur", "B. Es Cendol", "C. Es Doger"],
+                optionsEN: ["A. Bajigur", "B. Es Cendol", "C. Es Doger"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "42. Coto Makassar adalah hidangan soto jeroan dan daging sapi yang disajikan bersama ketupat dari provinsi...",
+                qEN: "42. Coto Makassar is a beef and offal soup served with ketupat from the province of...",
+                optionsID: ["A. Sulawesi Selatan", "B. Sulawesi Tengah", "C. Sulawesi Barat"],
+                optionsEN: ["A. South Sulawesi", "B. Central Sulawesi", "C. West Sulawesi"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "43. Mie Aceh memiliki ciri khas kuah kari yang kental dan kaya rempah. Hidangan ini berasal dari...",
+                qEN: "43. Mie Aceh features a thick, spice-rich curry broth. This dish originates from...",
+                optionsID: ["A. Aceh", "B. Sumatera Barat", "C. Riau"],
+                optionsEN: ["A. Aceh", "B. West Sumatra", "C. Riau"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "44. Papeda adalah makanan bertekstur kenyal seperti lem yang terbuat dari sagu, khas masyarakat...",
+                qEN: "44. Papeda is a chewy glue-like staple food made from sago, typical of communities in...",
+                optionsID: ["A. Maluku dan Papua", "B. Kalimantan dan Bali", "C. Jawa dan Madura"],
+                optionsEN: ["A. Maluku and Papua", "B. Kalimantan and Bali", "C. Java and Madura"],
+                answer: 0
+            },
+            {
+                catID: "Kuliner & Gastronomi Indonesia", catEN: "Indonesian Culinary & Gastronomy",
+                qID: "45. Ayam Betutu yang dimasak dengan bumbu genep khasnya merupakan sajian istimewa dari pulau...",
+                qEN: "45. Ayam Betutu cooked with rich genep spices is a signature dish from the island of...",
+                optionsID: ["A. Bali", "B. Lombok", "C. Sumba"],
+                optionsEN: ["A. Bali", "B. Lombok", "C. Sumba"],
+                answer: 0
+            },
+
+            // --- KATEGORI 4: FLORA & FAUNA ENDEMIK (46 - 55) ---
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "46. Di pulau manakah habitat asli dari hewan purba Komodo?",
+                qEN: "46. On which island is the natural habitat of the ancient Komodo animal located?",
+                optionsID: ["A. Pulau Komodo (NTT)", "B. Pulau Kalimantan", "C. Pulau Sumatera"],
+                optionsEN: ["A. Komodo Island (NTT)", "B. Kalimantan Island", "C. Sumatra Island"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "47. Bunga terbesar di dunia yang tumbuh endemik di hutan Sumatra adalah...",
+                qEN: "47. The largest flower in the world growing endemically in Sumatra forests is...",
+                optionsID: ["A. Bunga Bangkai (Amorphophallus)", "B. Rafflesia arnoldii", "C. Bunga Melati Putih"],
+                optionsEN: ["A. Corpse Flower (Amorphophallus)", "B. Rafflesia arnoldii", "C. White Jasmine"],
+                answer: 1
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "48. Burung endemik Papua yang terkenal karena bulunya yang sangat indah berkilau disebut...",
+                qEN: "48. Papuan endemic bird famous for its exceptionally brilliant shimmering feathers is called...",
+                optionsID: ["A. Burung Cenderawasih", "B. Burung Jalak Bali", "C. Burung Kasuari"],
+                optionsEN: ["A. Bird of Paradise (Cenderawasih)", "B. Bali Starling", "C. Cassowary Bird"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "49. Garis khayal yang memisahkan fauna tipe Asia dan tipe Australasia di Indonesia dinamakan...",
+                qEN: "49. The imaginary line separating Asian and Australasian fauna types in Indonesia is named...",
+                optionsID: ["A. Garis Wallace", "B. Garis Khatulistiwa", "C. Garis Bujur"],
+                optionsEN: ["A. Wallace Line", "B. Equator Line", "C. Longitude Line"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "50. Badak bercula satu merupakan satwa langka yang dilindungi di Taman Nasional...",
+                qEN: "50. The one-horned rhinoceros is a rare protected animal in... National Park.",
+                optionsID: ["A. Ujung Kulon", "B. Komodo", "C. Bunaken"],
+                optionsEN: ["A. Ujung Kulon", "B. Komodo", "C. Bunaken"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "51. Hewan mamalia berkantung khas wilayah Indonesia bagian timur (Papua dan Australia) adalah...",
+                qEN: "51. Marsupial mammal typical of eastern Indonesia (Papua and Australia) is...",
+                optionsID: ["A. Kanguru Pohon", "B. Orangutan", "C. Harimau Sumatera"],
+                optionsEN: ["A. Tree Kangaroo", "B. Orangutan", "C. Sumatran Tiger"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "52. Orangutan adalah kera besar endemik yang dapat ditemukan di pulau...",
+                qEN: "52. Orangutans are endemic great apes that can be found on the islands of...",
+                optionsID: ["A. Kalimantan dan Sumatera", "B. Jawa dan Bali", "C. Sulawesi dan Maluku"],
+                optionsEN: ["A. Kalimantan and Sumatra", "B. Java and Bali", "C. Sulawesi and Maluku"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "53. Primata berhidung panjang dan besar yang merupakan satwa endemik Pulau Kalimantan adalah...",
+                qEN: "53. The long-nosed primate endemic to Kalimantan Island is...",
+                optionsID: ["A. Bekantan", "B. Tarsius", "C. Owa Jawa"],
+                optionsEN: ["A. Proboscis Monkey (Bekantan)", "B. Tarsier", "C. Javan Gibbon"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "54. Satwa endemik Sulawesi yang menyerupai kerbau kerdil bertanduk lurus disebut...",
+                qEN: "54. Endemic Sulawesi animal resembling a dwarf buffalo with straight horns is called...",
+                optionsID: ["A. Anoa", "B. Babirusa", "C. Maleo"],
+                optionsEN: ["A. Anoa", "B. Babirusa", "C. Maleo"],
+                answer: 0
+            },
+            {
+                catID: "Flora & Fauna Endemik", catEN: "Endemic Flora & Fauna",
+                qID: "55. Tiga bunga nasional Indonesia adalah Melati Putih (Puspa Bangsa), Anggrek Bulan (Puspa Pesona), dan...",
+                qEN: "55. Indonesia's three national flowers are White Jasmine, Moon Orchid, and...",
+                optionsID: ["A. Padma Raksasa (Puspa Langka)", "B. Bunga Matahari", "C. Bunga Mawar Merah"],
+                optionsEN: ["A. Giant Padma / Rafflesia (Rare Flower)", "B. Sunflower", "C. Red Rose"],
+                answer: 0
+            },
+
+            // --- KATEGORI 5: SENI, TRADISI & ADAT ISTIADAT (56 - 70) ---
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "56. Tari tradisional dari Aceh dengan ciri khas gerakan cepat dan tepuk tangan serentak adalah...",
+                qEN: "56. Traditional dance from Aceh featuring fast movements and simultaneous hand clapping is...",
+                optionsID: ["A. Tari Saman", "B. Tari Kecak", "C. Tari Piring"],
+                optionsEN: ["A. Saman Dance", "B. Kecak Dance", "C. Piring Dance"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "57. Alat musik tradisional petik dari Pulau Rote NTT yang terbuat dari daun lontar adalah...",
+                qEN: "57. Traditional plucked instrument from Rote Island NTT made of palmyra leaves is...",
+                optionsID: ["A. Sasando", "B. Angklung", "C. Kolintang"],
+                optionsEN: ["A. Sasando", "B. Angklung", "C. Kolintang"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "58. Senjata tradisional khas masyarakat Sunda di Jawa Barat yang berbentuk melengkung unik adalah...",
+                qEN: "58. Traditional curved weapon unique to Sundanese society in West Java is...",
+                optionsID: ["A. Keris", "B. Kujang", "C. Mandau"],
+                optionsEN: ["A. Keris", "B. Kujang", "C. Mandau"],
+                answer: 1
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "59. Rumah adat tradisional suku Toraja di Sulawesi Selatan dengan atap melengkung megah adalah...",
+                qEN: "59. Traditional house of Toraja tribe in South Sulawesi with magnificent curved roof is...",
+                optionsID: ["A. Rumah Tongkonan", "B. Rumah Gadang", "C. Rumah Honai"],
+                optionsEN: ["A. Tongkonan House", "B. Gadang House", "C. Honai House"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "60. Kain tenun tradisional khas masyarakat Batak di Sumatera Utara disebut...",
+                qEN: "60. Traditional woven cloth from Batak people in North Sumatra is called...",
+                optionsID: ["A. Ulos", "B. Tapis", "C. Songket"],
+                optionsEN: ["A. Ulos", "B. Tapis", "C. Songket"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "61. Tas rajut tradisional serat kayu warisan UNESCO dari pegunungan Papua dinamakan...",
+                qEN: "61. Traditional wood-fiber woven bag, UNESCO heritage, from Papuan highlands is called...",
+                optionsID: ["A. Noken", "B. Anjat", "C. Koja"],
+                optionsEN: ["A. Noken", "B. Anjat", "C. Koja"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "62. Rumah adat bulat beratap jerami khas masyarakat pegunungan Papua dinamakan...",
+                qEN: "62. Traditional round straw-roofed house of Papuan highland communities is called...",
+                optionsID: ["A. Rumah Honai", "B. Rumah Lamin", "C. Rumah Baloy"],
+                optionsEN: ["A. Honai House", "B. Lamin House", "C. Baloy House"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "63. Alat musik tradisional dari bambu asal Jawa Barat yang dimainkan dengan cara digoyangkan adalah...",
+                qEN: "63. Traditional bamboo musical instrument from West Java played by shaking is...",
+                optionsID: ["A. Angklung", "B. Gamelan", "C. Tifa"],
+                optionsEN: ["A. Angklung", "B. Gamelan", "C. Tifa"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "64. Rumah adat suku Minangkabau di Sumatera Barat yang atapnya runcing menyerupai tanduk kerbau adalah...",
+                qEN: "64. Traditional house of Minangkabau tribe in West Sumatra whose pointed roof resembles buffalo horns is...",
+                optionsID: ["A. Rumah Gadang", "B. Rumah Joglo", "C. Rumah Limas"],
+                optionsEN: ["A. Gadang House", "B. Joglo House", "C. Limas House"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "65. Upacara pembakaran jenazah umat Hindu di Bali yang berlangsung meriah disebut...",
+                qEN: "65. The Hindu cremation ceremony in Bali is called...",
+                optionsID: ["A. Ngaben", "B. Kasada", "C. Sekaten"],
+                optionsEN: ["A. Ngaben", "B. Kasada", "C. Sekaten"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "66. Seni pertunjukan boneka bayangan kulit dari Jawa dan Bali yang diakui UNESCO adalah...",
+                qEN: "66. Traditional leather shadow puppetry from Java and Bali recognized by UNESCO is...",
+                optionsID: ["A. Wayang Kulit", "B. Lenong", "C. Ludruk"],
+                optionsEN: ["A. Wayang Kulit", "B. Lenong", "C. Ludruk"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "67. Tarian khas Bali yang dimainkan puluhan penari pria duduk melingkar sambil menyerukan 'cak-cak-cak' adalah...",
+                qEN: "67. Balinese dance performed by dozens of male dancers sitting in a circle chanting 'cak-cak-cak' is...",
+                optionsID: ["A. Tari Kecak", "B. Tari Pendet", "C. Tari Legong"],
+                optionsEN: ["A. Kecak Dance", "B. Pendet Dance", "C. Legong Dance"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "68. Kesenian Reog yang terkenal dengan topeng kepala singa berhiaskan bulu merak berasal dari kabupaten...",
+                qEN: "68. Reog art, famous for its lion head mask adorned with peacock feathers, originates from...",
+                optionsID: ["A. Ponorogo", "B. Banyuwangi", "C. Kediri"],
+                optionsEN: ["A. Ponorogo", "B. Banyuwangi", "C. Kediri"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "69. Tradisi lompat batu setinggi 2 meter sebagai simbol kedewasaan pemuda berasal dari pulau...",
+                qEN: "69. The 2-meter stone-jumping tradition symbolizing young men's maturity originates from the island of...",
+                optionsID: ["A. Pulau Nias", "B. Pulau Mentawai", "C. Pulau Batam"],
+                optionsEN: ["A. Nias Island", "B. Mentawai Island", "C. Batam Island"],
+                answer: 0
+            },
+            {
+                catID: "Seni, Tradisi & Adat Istiadat", catEN: "Arts, Traditions & Customs",
+                qID: "70. Alat musik pukul menyerupai gendang khas masyarakat Maluku dan Papua disebut...",
+                qEN: "70. Traditional drum-like percussion instrument typical of Maluku and Papua is called...",
+                optionsID: ["A. Tifa", "B. Kendang", "C. Rebana"],
+                optionsEN: ["A. Tifa", "B. Kendang", "C. Rebana"],
+                answer: 0
+            },
+
+            // --- KATEGORI 6: ENGLISH VOCABULARY & GRAMMAR (71 - 95) ---
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "71. What is the synonym of the word 'Beautiful'?",
+                qEN: "71. What is the synonym of the word 'Beautiful'?",
+                optionsID: ["A. Ugly", "B. Pretty", "C. Sad"],
+                optionsEN: ["A. Ugly", "B. Pretty", "C. Sad"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "72. Choose the correct verb form: 'She ... to school every morning.'",
+                qEN: "72. Choose the correct verb form: 'She ... to school every morning.'",
+                optionsID: ["A. go", "B. goes", "C. going"],
+                optionsEN: ["A. go", "B. goes", "C. going"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "73. What is the antonym of the word 'Generous'?",
+                qEN: "73. What is the antonym of the word 'Generous'?",
+                optionsID: ["A. Kind", "B. Stingy", "C. Friendly"],
+                optionsEN: ["A. Kind", "B. Stingy", "C. Friendly"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "74. Complete the sentence with correct to be: 'They ... studying English right now.'",
+                qEN: "74. Complete the sentence with correct to be: 'They ... studying English right now.'",
+                optionsID: ["A. is", "B. am", "C. are"],
+                optionsEN: ["A. is", "B. am", "C. are"],
+                answer: 2
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "75. What is the past tense of the irregular verb 'Eat'?",
+                qEN: "75. What is the past tense of the irregular verb 'Eat'?",
+                optionsID: ["A. Eated", "B. Ate", "C. Eaten"],
+                optionsEN: ["A. Eated", "B. Ate", "C. Eaten"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "76. What does the word 'Culture' mean in Indonesian?",
+                qEN: "76. What does the word 'Culture' mean in Indonesian?",
+                optionsID: ["A. Budaya", "B. Bahasa", "C. Alam"],
+                optionsEN: ["A. Culture", "B. Language", "C. Nature"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "77. Choose the correct article: 'He wants to buy ... apple and a banana.'",
+                qEN: "77. Choose the correct article: 'He wants to buy ... apple and a banana.'",
+                optionsID: ["A. a", "B. an", "C. the"],
+                optionsEN: ["A. a", "B. an", "C. the"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "78. What is the plural form of the noun 'Child'?",
+                qEN: "78. What is the plural form of the noun 'Child'?",
+                optionsID: ["A. Childs", "B. Children", "C. Childes"],
+                optionsEN: ["A. Childs", "B. Children", "C. Childes"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "79. Select the correct preposition: 'The book is ... the table.'",
+                qEN: "79. Select the correct preposition: 'The book is ... the table.'",
+                optionsID: ["A. on", "B. in", "C. at"],
+                optionsEN: ["A. on", "B. in", "C. at"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "80. What is the synonym of 'Smart'?",
+                qEN: "80. What is the synonym of 'Smart'?",
+                optionsID: ["A. Intelligent", "B. Lazy", "C. Slow"],
+                optionsEN: ["A. Intelligent", "B. Lazy", "C. Slow"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "81. Complete the sentence: 'Yesterday, I ... to the museum with my friends.'",
+                qEN: "81. Complete the sentence: 'Yesterday, I ... to the museum with my friends.'",
+                optionsID: ["A. go", "B. went", "C. gone"],
+                optionsEN: ["A. go", "B. went", "C. gone"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "82. What is the opposite of the word 'Hot'?",
+                qEN: "82. What is the opposite of the word 'Hot'?",
+                optionsID: ["A. Warm", "B. Cold", "C. Cool"],
+                optionsEN: ["A. Warm", "B. Cold", "C. Cool"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "83. Choose the correct pronoun: '... am a student at Nusalingo platform.'",
+                qEN: "83. Choose the correct pronoun: '... am a student at Nusalingo platform.'",
+                optionsID: ["A. I", "B. He", "C. She"],
+                optionsEN: ["A. I", "B. He", "C. She"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "84. What is the past participle (V3) of the verb 'Write'?",
+                qEN: "84. What is the past participle (V3) of the verb 'Write'?",
+                optionsID: ["A. Wrote", "B. Written", "C. Writing"],
+                optionsEN: ["A. Wrote", "B. Written", "C. Writing"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "85. Which one is a noun in the following sentence? 'The cat runs fast.'",
+                qEN: "85. Which one is a noun in the following sentence? 'The cat runs fast.'",
+                optionsID: ["A. Cat", "B. Runs", "C. Fast"],
+                optionsEN: ["A. Cat", "B. Runs", "C. Fast"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "86. What is the English translation of 'Warisan Leluhur'?",
+                qEN: "86. What is the English translation of 'Warisan Leluhur'?",
+                optionsID: ["A. Ancestral Heritage", "B. Modern Building", "C. Natural Disaster"],
+                optionsEN: ["A. Ancestral Heritage", "B. Modern Building", "C. Natural Disaster"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "87. Choose the correct form for future tense: 'Tomorrow, we ... visit the national museum.'",
+                qEN: "87. Choose the correct form for future tense: 'Tomorrow, we ... visit the national museum.'",
+                optionsID: ["A. will", "B. did", "C. were"],
+                optionsEN: ["A. will", "B. did", "C. were"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "88. What is the comparative degree of the adjective 'Big'?",
+                qEN: "88. What is the comparative degree of the adjective 'Big'?",
+                optionsID: ["A. Bigger", "B. Biggest", "C. More big"],
+                optionsEN: ["A. Bigger", "B. Biggest", "C. More big"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "89. What does the word 'Tradition' mean?",
+                qEN: "89. What does the word 'Tradition' mean?",
+                optionsID: ["A. Adat istiadat / Kebiasaan", "B. Teknologi modern", "C. Makanan cepat saji"],
+                optionsEN: ["A. Tradition / Custom", "B. Modern technology", "C. Fast food"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "90. Select the correct modal verb: 'You ... study hard to pass the exam.'",
+                qEN: "90. Select the correct modal verb: 'You ... study hard to pass the exam.'",
+                optionsID: ["A. must", "B. has", "C. does"],
+                optionsEN: ["A. must", "B. has", "C. does"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "91. What is the plural form of 'Mouse'?",
+                qEN: "91. What is the plural form of 'Mouse'?",
+                optionsID: ["A. Mouses", "B. Mice", "C. Mices"],
+                optionsEN: ["A. Mouses", "B. Mice", "C. Mices"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "92. Complete the sentence: 'My mother ... cooking in the kitchen now.'",
+                qEN: "92. Complete the sentence: 'My mother ... cooking in the kitchen now.'",
+                optionsID: ["A. is", "B. are", "C. am"],
+                optionsEN: ["A. is", "B. are", "C. am"],
+                answer: 0
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "93. What is the superlative degree of the adjective 'Good'?",
+                qEN: "93. What is the superlative degree of the adjective 'Good'?",
+                optionsID: ["A. Goodest", "B. Better", "C. Best"],
+                optionsEN: ["A. Goodest", "B. Better", "C. Best"],
+                answer: 2
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "94. What is the antonym of 'Fast'?",
+                qEN: "94. What is the antonym of 'Fast'?",
+                optionsID: ["A. Quick", "B. Slow", "C. Rapid"],
+                optionsEN: ["A. Quick", "B. Slow", "C. Rapid"],
+                answer: 1
+            },
+            {
+                catID: "English Vocabulary & Grammar", catEN: "English Vocabulary & Grammar",
+                qID: "95. Select the correct sentence:",
+                qEN: "95. Select the correct sentence:",
+                optionsID: ["A. She don't like coffee.", "B. She doesn't like coffee.", "C. She not like coffee."],
+                optionsEN: ["A. She don't like coffee.", "B. She doesn't like coffee.", "C. She not like coffee."],
+                answer: 1
+            },
+
+            // --- KATEGORI 7: EDUKASI BILINGUAL & BUDAYA (96 - 100) ---
+            {
+                catID: "Edukasi Bilingual & Budaya", catEN: "Bilingual & Cultural Education",
+                qID: "96. Apa terjemahan bahasa Inggris yang tepat untuk semboyan 'Bhinneka Tunggal Ika'?",
+                qEN: "96. What is the accurate English translation for the motto 'Bhinneka Tunggal Ika'?",
+                optionsID: ["A. Unity in Diversity", "B. One Nation One Language", "C. Freedom and Peace"],
+                optionsEN: ["A. Unity in Diversity", "B. One Nation One Language", "C. Freedom and Peace"],
+                answer: 0
+            },
+            {
+                catID: "Edukasi Bilingual & Budaya", catEN: "Bilingual & Cultural Education",
+                qID: "97. Dalam bahasa Inggris, istilah 'Intangible Cultural Heritage' merujuk pada...",
+                qEN: "97. In English, the term 'Intangible Cultural Heritage' refers to...",
+                optionsID: ["A. Warisan Budaya Takbenda", "B. Bangunan Bersejarah", "C. Cagar Alam Nasional"],
+                optionsEN: ["A. Intangible Cultural Heritage", "B. Historical Buildings", "C. National Nature Reserves"],
+                answer: 0
+            },
+            {
+                catID: "Edukasi Bilingual & Budaya", catEN: "Bilingual & Cultural Education",
+                qID: "98. Apa arti kata 'Archipelago' yang sering digunakan untuk menggambarkan negara Indonesia?",
+                qEN: "98. What is the meaning of 'Archipelago' often used to describe Indonesia?",
+                optionsID: ["A. Negara Kepulauan", "B. Pegunungan Tinggi", "C. Benua Luas"],
+                optionsEN: ["A. Island Nation / Archipelago", "B. High Mountains", "C. Vast Continent"],
+                answer: 0
+            },
+            {
+                catID: "Edukasi Bilingual & Budaya", catEN: "Bilingual & Cultural Education",
+                qID: "99. Terjemahan yang tepat untuk kalimat 'Batik is a traditional Indonesian wax-resist dyeing fabric' adalah...",
+                qEN: "99. The correct Indonesian translation for 'Batik is a traditional Indonesian wax-resist dyeing fabric' is...",
+                optionsID: ["A. Batik adalah kain tradisional Indonesia dengan teknik pewarnaan rintang lilin (malam).", "B. Batik adalah pakaian modern yang dicetak menggunakan mesin.", "C. Batik hanya digunakan untuk upacara pernikahan adat."],
+                optionsEN: ["A. Batik is a traditional Indonesian fabric made with wax-resist dyeing.", "B. Batik is modern clothing printed by machines.", "C. Batik is only worn for wedding ceremonies."],
+                answer: 0
+            },
+            {
+                catID: "Edukasi Bilingual & Budaya", catEN: "Bilingual & Cultural Education",
+                qID: "100. Apa terjemahan bahasa Inggris yang tepat dari kalimat 'Kenali warisan leluhur, bangun kebanggaan bangsa'?",
+                qEN: "100. What is the correct English translation of 'Kenali warisan leluhur, bangun kebanggaan bangsa'?",
+                optionsID: ["A. Discover ancestral heritage, build national pride.", "B. Keep learning history and culture everyday.", "C. Traditional arts are very important for us."],
+                optionsEN: ["A. Discover ancestral heritage, build national pride.", "B. Keep learning history and culture everyday.", "C. Traditional arts are very important for us."],
+                answer: 0
+            }
+        ];
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ID' ? 'EN' : 'ID';
+            const navBilingual = document.getElementById('bilingual-nav');
+            navBilingual.innerText = currentLang === 'ID' ? navBilingual.getAttribute('data-id') : navBilingual.getAttribute('data-en');
+            
+            document.querySelectorAll('[data-id]').forEach(el => {
+                if (el !== navBilingual) {
+                    if (currentLang === 'EN') {
+                        if(el.getAttribute('data-en')) el.innerText = el.getAttribute('data-en');
+                    } else {
+                        if(el.getAttribute('data-id')) el.innerText = el.getAttribute('data-id');
+                    }
+                }
+            });
+            renderQuestion();
+        }
+
+        function renderSidebar() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'q-num-btn';
+                btn.innerText = i + 1;
+
+                // Logika pembeda status:
+                // 1. Jika ditandai Ragu-ragu -> Kuning (?)
+                // 2. Jika sudah dijawab -> Hijau
+                // 3. Jika sudah dibuka tapi belum dijawab (Dilewati) -> Oranye (!)
+                // 4. Jika belum dibuka -> Abu-abu polos
+                if (doubtfulQuestions[i]) {
+                    btn.classList.add('doubtful');
+                } else if (userAnswers[i] !== null) {
+                    btn.classList.add('answered');
+                } else if (visitedQuestions[i] && i !== currentQuestion) {
+                    btn.classList.add('skipped');
+                }
+
+                if (i === currentQuestion) {
+                    btn.classList.add('active');
+                }
+
+                btn.onclick = () => jumpToQuestion(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function jumpToQuestion(index) {
+            visitedQuestions[currentQuestion] = true;
+            currentQuestion = index;
+            visitedQuestions[currentQuestion] = true;
+            renderQuestion();
+        }
+
+        function toggleDoubt() {
+            doubtfulQuestions[currentQuestion] = !doubtfulQuestions[currentQuestion];
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questionsData[currentQuestion];
+            
+            document.getElementById('questionNum').innerText = currentLang === 'EN' 
+                ? `Question ${currentQuestion + 1} of ${TOTAL_QUESTIONS}` 
+                : `Soal ${currentQuestion + 1} dari ${TOTAL_QUESTIONS}`;
+            document.getElementById('categoryName').innerText = currentLang === 'EN' ? q.catEN : q.catID;
+            document.getElementById('questionText').innerText = currentLang === 'EN' ? q.qEN : q.qID;
+
+            const optionBtns = document.querySelectorAll('.quiz-option');
+            const opts = currentLang === 'EN' ? q.optionsEN : q.optionsID;
+            
+            optionBtns.forEach((btn, index) => {
+                btn.innerText = opts[index];
+                if (userAnswers[currentQuestion] === index) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+
+            // Update status tampilan tombol Ragu-ragu
+            const btnDoubt = document.getElementById('btnDoubt');
+            if (doubtfulQuestions[currentQuestion]) {
+                btnDoubt.classList.add('active-doubt');
+                btnDoubt.innerText = currentLang === 'EN' ? '✓ Marked Doubtful' : '✓ Ditandai Ragu';
+            } else {
+                btnDoubt.classList.remove('active-doubt');
+                btnDoubt.innerText = currentLang === 'EN' ? '? Doubtful' : '? Ragu-ragu';
+            }
+
+            document.getElementById('btnPrev').style.display = currentQuestion === 0 ? 'none' : 'block';
+            document.getElementById('btnNext').style.display = currentQuestion === TOTAL_QUESTIONS - 1 ? 'none' : 'block';
+
+            renderSidebar();
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < TOTAL_QUESTIONS - 1) {
+                visitedQuestions[currentQuestion] = true;
+                currentQuestion++;
+                visitedQuestions[currentQuestion] = true;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                visitedQuestions[currentQuestion] = true;
+                currentQuestion--;
+                visitedQuestions[currentQuestion] = true;
+                renderQuestion();
+            }
+        }
+
+        function submitQuiz() {
+            let correctCount = 0;
+            let unanswered = 0;
+            let doubtCount = 0;
+
+            userAnswers.forEach((ans, i) => {
+                if (ans === null) {
+                    unanswered++;
+                } else if (ans === questionsData[i].answer) {
+                    correctCount++;
+                }
+                if (doubtfulQuestions[i]) {
+                    doubtCount++;
+                }
+            });
+
+            if (unanswered > 0 || doubtCount > 0) {
+                const msgID = `Masih ada ${unanswered} soal belum dijawab dan ${doubtCount} soal ditandai ragu-ragu. Yakin ingin mengirimkan jawaban sekarang?`;
+                const msgEN = `You still have ${unanswered} unanswered questions and ${doubtCount} doubtful questions. Are you sure you want to submit?`;
+                if (!confirm(currentLang === 'EN' ? msgEN : msgID)) return;
+            }
+
+            let finalScore = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+
+            document.getElementById('quizLayout').style.display = 'none';
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <h3>${currentLang === 'EN' ? '🎉 Quiz Result' : '🎉 Hasil Quiz Budaya & Bahasa Inggris'}</h3>
+                <p>${currentLang === 'EN' ? 'Correct Answers:' : 'Jawaban Benar:'} <strong>${correctCount} / ${TOTAL_QUESTIONS}</strong></p>
+                <p style="margin: 0.8rem 0;">${currentLang === 'EN' ? 'Your Final Score:' : 'Nilai Akhir Anda:'} <strong style="font-size: 2.5rem; color: var(--accent);">${finalScore}</strong></p>
+                <p style="font-size: 1rem; color: var(--text-muted);">${finalScore >= 75 ? 
+                    (currentLang === 'EN' ? 'Awesome! You are a master of culture and English!' : 'Luar biasa! Anda adalah master pengetahuan budaya dan bahasa Inggris!') : 
+                    (currentLang === 'EN' ? 'Good effort! Keep exploring and learning on Nusalingo!' : 'Kerja bagus! Terus jelajahi dan pelajari materi di Nusalingo!')}</p>
+                <button class="btn-submit" onclick="location.reload()" style="margin-top: 1.5rem; max-width: 260px;">${currentLang === 'EN' ? 'Try Again 🔄' : 'Ulangi Quiz 🔄'}</button>
+            `;
+        }
+
+        window.onload = function() {
+            renderQuestion();
+        };
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+        }
+
+        let currentFontSize = 16;
+        function changeFontSize(action) {
+            if(action === 'increase' && currentFontSize < 20) {
+                currentFontSize += 1;
+            } else if(action === 'decrease' && currentFontSize > 13) {
+                currentFontSize -= 1;
+            }
+            document.documentElement.style.fontSize = currentFontSize + 'px';
+        }
+    </script>
+</body>
+</html>

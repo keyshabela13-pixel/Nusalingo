@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" style="font-size: 16px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusalingo - Jelajahi Provinsi</title>
+    <style>
+        [data-theme="dark"] {
+            --primary: #5c2c16;
+            --secondary: #b86b3b;
+            --accent: #d4a373;
+            --text: #fefae0;
+            --text-muted: #ccd5ae;
+            --card-bg: rgba(43, 28, 20, 0.9);
+            --card-hover: rgba(58, 38, 27, 0.95);
+            --nav-bg: rgba(92, 44, 22, 0.95);
+            --body-gradient: linear-gradient(rgba(43, 28, 20, 0.4), rgba(30, 18, 10, 0.5));
+            --modal-bg: #2b1c14;
+            --box-bg: rgba(212, 163, 115, 0.08);
+        }
+
+        [data-theme="light"] {
+            --primary: #8d5b4c;
+            --secondary: #a65d37;
+            --accent: #b0572b;
+            --text: #2b1c14;
+            --text-muted: #5c4033;
+            --card-bg: rgba(255, 253, 245, 0.92);
+            --card-hover: rgba(255, 255, 255, 0.98);
+            --nav-bg: rgba(245, 235, 220, 0.95);
+            --body-gradient: linear-gradient(rgba(240, 230, 210, 0.4), rgba(220, 205, 185, 0.5));
+            --modal-bg: #fffdf5;
+            --box-bg: rgba(176, 87, 43, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background 0.3s, color 0.3s; }
+        
+        body {
+            background: var(--body-gradient), url('background2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        nav {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; letter-spacing: 1px; color: var(--accent); }
+        .nav-links { list-style: none; display: flex; gap: 1.5rem; align-items: center; margin: 0 auto; }
+        .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; transition: color 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .personalization-controls {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            background: rgba(0,0,0,0.15);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+        }
+        .control-btn {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .control-btn:hover { background: var(--accent); color: white; }
+        
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; flex: 1; width: 100%; }
+        .section-title { text-align: center; margin-bottom: 2.5rem; color: var(--accent); font-size: 2.2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 163, 115, 0.25);
+            border-radius: 14px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.4); 
+            transition: transform 0.3s; 
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 220px; object-fit: cover; opacity: 0.9; }
+        .card-body { padding: 1.8rem; }
+        
+        .card-tag { 
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--secondary); 
+            color: white; 
+            padding: 0.4rem 1rem; 
+            border-radius: 6px; 
+            font-size: 0.9rem; 
+            font-weight: bold; 
+            margin-bottom: 0.8rem; 
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .card-tag:hover { background: var(--accent); transform: scale(1.04); }
+        
+        .card-body h3 { color: var(--accent); margin-bottom: 0.5rem; }
+        .culture-details { margin-top: 1rem; font-size: 0.95rem; border-top: 1px solid rgba(212, 163, 115, 0.2); padding-top: 1rem; }
+        .culture-details p { margin-bottom: 0.6rem; }
+
+        /* Styling Modal Pop-Up Detail Provinsi */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.75);
+            backdrop-filter: blur(6px);
+            padding: 1.5rem 1rem;
+        }
+        .modal-content {
+            background-color: var(--modal-bg);
+            margin: auto;
+            padding: 2.2rem;
+            border: 1px solid var(--accent);
+            width: 100%;
+            max-width: 880px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            position: relative;
+            color: var(--text);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .close-btn {
+            color: var(--accent);
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close-btn:hover { color: #ff6b6b; }
+        .modal-header { margin-bottom: 1.2rem; border-bottom: 1px solid rgba(212, 163, 115, 0.25); padding-bottom: 1rem; }
+        .modal-title { color: var(--accent); font-size: 1.8rem; margin-bottom: 0.3rem; }
+        .modal-nickname { font-size: 0.95rem; color: var(--secondary); font-weight: bold; }
+
+        /* Kotak Profil & Fakta Singkat Provinsi */
+        .province-overview {
+            background: var(--box-bg);
+            border-left: 4px solid var(--secondary);
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .province-overview p { font-size: 0.95rem; margin-bottom: 1rem; text-align: justify; }
+        .quick-facts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed rgba(212, 163, 115, 0.3);
+            font-size: 0.88rem;
+        }
+        .fact-item strong { color: var(--accent); display: block; }
+
+        /* Grid Visual 5 Elemen Budaya */
+        .gallery-heading { color: var(--accent); font-size: 1.2rem; margin-bottom: 1rem; }
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+        }
+        .visual-item {
+            background: var(--box-bg);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .visual-item img {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            border: 1px solid rgba(212, 163, 115, 0.25);
+        }
+        .visual-item video {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 0.8rem;
+    border: 1px solid rgba(212, 163, 115, 0.25);
+    background: #000;
+}
+        .visual-item .badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+        }
+        .visual-item h4 { font-size: 1.05rem; color: var(--accent); margin-bottom: 0.4rem; }
+        .visual-item p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
+
+        footer { text-align: center; padding: 2rem; background: rgba(20, 12, 8, 0.9); color: #ccd5ae; margin-top: 4rem; border-top: 1px solid rgba(212, 163, 115, 0.2); width: 100%; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Nusalingo</div>
+        
+        <ul class="nav-links">
+            <li><a href="Beranda.html" data-id="Beranda" data-en="Home">Beranda</a></li>
+            <li><a href="Jelajahi Provinsi.html" data-id="Jelajahi Provinsi" data-en="Explore">Jelajahi Provinsi</a></li>
+            <li><a onclick="toggleLanguage()" id="bilingual-nav" data-id="Bilingual (ID)" data-en="Bilingual (EN)">Bilingual (ID)</a></li>
+            <li><a href="Pencarian.html" data-id="Pencarian" data-en="Search">Pencarian</a></li>
+            <li><a href="Quiz.html" data-id="Quiz" data-en="Quiz">Quiz</a></li>
+        </ul>
+        <div class="personalization-controls">
+            <button class="control-btn" onclick="toggleTheme()" title="Ganti Mode Gelap/Terang">🌓 Theme</button>
+            <button class="control-btn" onclick="changeFontSize('decrease')" title="Kecilkan Teks">A-</button>
+            <button class="control-btn" onclick="changeFontSize('increase')" title="Besarkan Teks">A+</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title" data-id="Jelajahi Budaya & Provinsi Indonesia" data-en="Explore Indonesian Culture & Provinces">Jelajahi Budaya & Provinsi Indonesia</h2>
+        <div class="grid" id="provinceGrid"></div>
+    </div> 
+
+    <!-- MODAL POP-UP DETAIL PROVINSI LENGKAP -->
+    <div id="provinceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeProvinceModal()">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Nama Provinsi</h2>
+                <div id="modalNickname" class="modal-nickname">Julukan Provinsi</div>
+            </div>
+
+            <!-- Bagian Profil & Info Singkat Provinsi -->
+            <div class="province-overview">
+                <p id="modalDesc">Deskripsi lengkap tentang provinsi...</p>
+                <div class="quick-facts">
+                    <div class="fact-item">
+                        <strong id="lblCapital">🏛️ Ibu Kota:</strong>
+                        <span id="modalCapital">-</span>
+                    </div>
+                    <div class="fact-item">
+                        <strong id="lblTribe">👥 Suku Utama:</strong>
+                        <span id="modalTribe">-</span>
+                    </div>
+                    <div class="fact-item">
+                        <strong id="lblLang">🗣️ Bahasa Daerah:</strong>
+                        <span id="modalLang">-</span>
+                    </div>
+                    <div class="fact-item">
+                        <strong id="lblFood">🍲 Kuliner Khas:</strong>
+                        <span id="modalFood">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Galeri Visual 5 Unsur Budaya -->
+            <h3 class="gallery-heading" id="lblGallery">Galeri Visual Kebudayaan</h3>
+            <div class="visual-grid" id="modalVisualGrid"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Nusalingo.</p>
+    </footer>
+
+    <script>
+        let currentLang = 'ID';
+        let activeProvinceIndex = null;
+
+        // Data Lengkap 38 Provinsi
+        const provincesData = [
+            {
+                name: "Aceh Darussalam",
+                titleID: "Kekayaan Budaya Aceh Darussalam",
+                titleEN: "Aceh Darussalam Culture",
+                img: "aceh.jpg",
+                nicknameID: "Serambi Mekkah • Ujung Barat Nusantara",
+                nicknameEN: "Veranda of Mecca • Western Tip of Nusantara",
+                descID: "Aceh Darussalam merupakan provinsi paling barat di Indonesia yang terkenal dengan sejarah perjuangan yang heroik, penerapan nilai-nilai syariat Islam yang kuat dalam adat istiadatnya, serta keramahtamahan masyarakatnya. Budaya Aceh merupakan akulturasi indah antara tradisi Melayu, Arab, dan Islam.",
+                descEN: "Aceh Darussalam is the westernmost province of Indonesia, famous for its heroic history, strong Islamic values embedded in local customs, and warm hospitality. Acehnese culture is a harmonious blend of Malay, Arab, and Islamic traditions.",
+                capital: "Banda Aceh",
+                tribe: "Aceh, Gayo, Alas, Tamiang, Simeulue",
+                language: "Bahasa Aceh, Gayo, Alas",
+                food: "Mie Aceh, Kuah Pliek U, Kopi Gayo",
+                house: { name: "Rumoh Aceh", img: "rumoh.jpg", descID: "Rumah panggung kayu berukir tanpa paku yang tahan gempa dengan atap daun rumbia.", descEN: "Carved wooden stilt house built without nails, earthquake-resistant with sago palm roof." },
+                attire: { name: "Ulee Balang", img: "ule.jpg", descID: "Busana kebesaran bangsawan Aceh berbahan sutra bersulam benang emas.", descEN: "Royal Acehnese traditional attire made of silk embroidered with gold thread." },
+                dance: { name: "Tari Saman", video: "saman.mp4", descID: "Tarian kekompakan tepuk dada dan tangan yang cepat serta penuh syair dakwah.", descEN: "High-speed rhythmic clapping dance performed in unison with poetic chants." },
+                music: { name: "Canang & Rapai", img: "canang.jpg", descID: "Alat musik perkusi gendang dan gong kecil pengiring tarian serta upacara adat.", descEN: "Traditional percussion drums and small gongs accompanying dances and ceremonies." },
+                weapon: { name: "Rencong", img: "rencong.jpg", descID: "Senjata belati khas Aceh yang bentuk gagangnya menyerupai kaligrafi Bismillah.", descEN: "Iconic Acehnese dagger whose hilt shape resembles the Bismillah calligraphy." }
+            },
+            {
+                name: "Sumatera Utara",
+                titleID: "Kekayaan Budaya Sumatera Utara",
+                titleEN: "North Sumatra Culture",
+                img: "Sumatera utara.jpg",
+                nicknameID: "Bumi Melayu & Tanah Batak • Rumah Danau Toba",
+                nicknameEN: "Land of Batak & Malay • Home of Lake Toba",
+                descID: "Sumatera Utara memiliki keberagaman etnis yang tinggi, mulai dari suku Batak (Toba, Karo, Simalungun, Mandailing, Pakpak), Melayu, hingga Nias. Provinsi ini juga memiliki Danau Toba yang merupakan danau vulkanik terbesar di dunia.",
+                descEN: "North Sumatra boasts rich ethnic diversity, ranging from Batak sub-tribes to Malay and Nias peoples, and is home to Lake Toba, the largest volcanic lake in the world.",
+                capital: "Medan",
+                tribe: "Batak, Melayu, Nias",
+                language: "Bahasa Batak, Melayu, Nias",
+                food: "Bika Ambon, Arsik Ikan Mas, Soto Medan",
+                house: { name: "Rumah Bolon", img: "bolon.jpg", descID: "Rumah adat panggung suku Batak dengan atap melengkung menyerupai pelana kuda.", descEN: "Traditional Batak stilt house featuring a distinctive saddle-shaped curved roof." },
+                attire: { name: "Ulos", img: "ulos.jpg", descID: "Kain tenun tradisional Batak yang melambangkan restu, kasih sayang, dan kehangatan.", descEN: "Handwoven Batak ceremonial cloth symbolizing blessing, affection, and warmth." },
+                dance: { name: "Tari Tor-Tor", video: "tor tor.mp4", descID: "Tarian seremonial Batak dan tarian pergaulan Melayu yang penuh makna filosofis.", descEN: "Ceremonial Batak dance and lively Malay social dance rich in philosophical meaning." },
+                music: { name: "Gondang Sabangunan & Taganing", img: "gondang.jpg", descID: "Ansambel gendang tradisional Batak yang dimainkan dalam upacara adat.", descEN: "Traditional Batak drum ensemble played during sacred ceremonies." },
+                weapon: { name: "Piso Surit", img: "piso.jpg", descID: "Senjata tajam tradisional khas tanah Karo dengan sarung berukir indah.", descEN: "Traditional Karo bladed weapon featuring an intricately carved scabbard." }
+            },
+            {
+                name: "Sumatera Selatan",
+                titleID: "Kekayaan Budaya Sumatera Selatan",
+                titleEN: "South Sumatra Culture",
+                img: "Sumatera selatan.jpg",
+                nicknameID: "Bumi Sriwijaya • Venesia dari Timur",
+                nicknameEN: "Land of Sriwijaya • Venice of the East",
+                descID: "Sumatera Selatan merupakan pusat kejayaan Kerajaan Maritim Sriwijaya pada masa lampau. Sungai Musi dan Jembatan Ampera menjadi ikon utamanya, dengan warisan budaya songket dan kuliner pempek yang mendunia.",
+                descEN: "South Sumatra was the heart of the ancient Sriwijaya Maritime Empire. Centered around the Musi River and Ampera Bridge, it is famed for golden Songket weaving and Pempek.",
+                capital: "Palembang",
+                tribe: "Palembang, Komering, Ogan, Pasemah",
+                language: "Bahasa Melayu Palembang, Komering",
+                food: "Pempek, Tekwan, Pindang Patin",
+                house: { name: "Rumah Limas", img: "limas.jpg", descID: "Rumah panggung bertingkat (kekijing) yang melambangkan status sosial dan adat.", descEN: "Multi-tiered stilt house symbolizing social hierarchy and ancestral customs." },
+                attire: { name: "Aesan Gede & Aesan Pakngodong", img: "aesan gede.jpg", descID: "Busana pengantin mewah warisan Sriwijaya berhias kain songket dan mahkota emas.", descEN: "Opulent Sriwijaya-era bridal attire adorned with gold-woven Songket and crowns." },
+                dance: { name: "Tari Gending", video: "gending.mp4", descID: "Tarian penyambutan tamu agung dengan gerakan anggun dan persembahan tepak sirih.", descEN: "Graceful welcoming dance for honored guests presenting betel nut offerings." },
+                music: { name: "Accordion & Gendang Melayu", img: "accordion.jpg", descID: "Alat musik pengiring lagu daerah dan kesenian dulmuluk khas Palembang.", descEN: "Musical instruments accompanying regional folk songs and traditional theater." },
+                weapon: { name: "Tombak Trisula & Keris Palembang", img: "tombak trisula.jpg", descID: "Tombak bermata tiga warisan prajurit bahari Kerajaan Sriwijaya.", descEN: "Three-pronged spear inherited from the naval warriors of the Sriwijaya Kingdom." }
+            },
+            {
+                name: "Sumatera Barat",
+                titleID: "Kekayaan Budaya Sumatera Barat",
+                titleEN: "West Sumatra Culture",
+                img: "sumbar.jpg",
+                nicknameID: "Ranah Minang • Tanah Pusaka Adat",
+                nicknameEN: "Minang Land • Land of Customary Heritage",
+                descID: "Sumatera Barat merupakan pusat kebudayaan Minangkabau yang terkenal dengan sistem kekerabatan matrilineal, falsafah 'Adat Basandi Syara, Syara Basandi Kitabullah', serta bentang alam perbukitan Bukit Barisan dan Danau Maninjau maupun Singkarak.",
+                descEN: "West Sumatra is the heart of Minangkabau culture, renowned for its matrilineal kinship system, strong Islamic-customary philosophy, and scenic highlands around Bukittinggi and lakes.",
+                capital: "Padang",
+                tribe: "Minangkabau, Mentawai",
+                language: "Bahasa Minangkabau, Mentawai",
+                food: "Rendang, Sate Padang, Dendeng Balado",
+                house: { name: "Rumah Gadang", img: "gadang.jpg", descID: "Rumah adat Minangkabau beratap gonjong melengkung runcing menyerupai tanduk kerbau.", descEN: "Traditional Minangkabau house with soaring buffalo-horn-shaped gonjong roofs." },
+                attire: { name: "Bundo Kanduang & Limpapeh", img: "bundo kanduang.jpg", descID: "Busana adat wanita Minangkabau yang anggun lengkap dengan penutup kepala tengkuluk tanduk.", descEN: "Elegant Minangkabau women's traditional attire featuring the distinctive horn-shaped headdress." },
+                dance: { name: "Tari Piring", video: "piring.mp4", descID: "Tarian tradisional yang memadukan kelincahan gerakan tangan membawa piring dan payung penuh makna.", descEN: "Traditional dance blending agile movements with plates and umbrellas carrying symbolic meaning." },
+                music: { name: "Talempong & Saluang", img: "talempong.jpg", descID: "Alat musik pukul perunggu talempong dan suling bambu saluang yang bernuansa syahdu.", descEN: "Bronze gong percussion talempong and serene bamboo flute saluang." },
+                weapon: { name: "Karih & Pisau Belati", img: "karih.jpg", descID: "Senjata tradisional pusaka Minangkabau yang sarat simbol kehormatan dan adat.", descEN: "Traditional Minangkabau heirloom blade symbolizing honor and custom." }
+            },
+            {
+                name: "Bengkulu",
+                titleID: "Kekayaan Budaya Bengkulu",
+                titleEN: "Bengkulu Culture",
+                img: "bengkulu.jpg",
+                nicknameID: "Bumi Rafflesia • Kota Sejarah Benteng Marlborough",
+                nicknameEN: "Land of Rafflesia • Historic Fort Marlborough",
+                descID: "Bengkulu terletak di pesisir barat daya Pulau Sumatera yang kaya akan sejarah kolonial, jejak perjuangan Bung Karno, serta keanekaragaman hayati seperti bunga Rafflesia arnoldii.",
+                descEN: "Located on Sumatra's southwestern coast, Bengkulu is rich in colonial history, national independence heritage, and biodiversity including the Rafflesia arnoldii flower.",
+                capital: "Bengkulu",
+                tribe: "Rejang, Serawai, Lembak, Mukomuko, Enggano",
+                language: "Bahasa Melayu Bengkulu, Rejang, Serawai",
+                food: "Pendap, Bagar Hiu, Kue Bay Tat",
+                house: { name: "Rumah Bubungan Lima", img: "bubungan lima.jpg", descID: "Rumah panggung tradisional Bengkulu dengan lima bubungan atap dan tangga masuk di bagian depan.", descEN: "Traditional Bengkulu stilt house featuring five roof ridges and a front entrance staircase." },
+                attire: { name: "Pakaian Adat Melayu Bengkulu", img: "melayu bengkulu.jpg", descID: "Busana adat bernuansa Melayu dengan sentuhan sulaman benang emas dan hiasan kepala khas.", descEN: "Malay-influenced Bengkulu traditional attire accented with gold embroidery and head ornaments." },
+                dance: { name: "Tari Andun", video: "andun.mp4", descID: "Tarian pergaulan dan upacara adat yang mencerminkan kebersamaan masyarakat Bengkulu.", descEN: "Social and ceremonial dances reflecting communal harmony in Bengkulu." },
+                music: { name: "Doll & Tasa", img: "doll.jpg", descID: "Alat musik perkusi tabuh besar doll dan drum kecil tasa yang menggetarkan suasana.", descEN: "Large drum percussion doll and small tasa drum creating a vibrant ceremonial rhythm." },
+                weapon: { name: "Badik Bengkulu", img: "badik bengkulu.jpg", descID: "Senjata pusaka tradisional masyarakat Bengkulu sebagai simbol kewibawaan.", descEN: "Traditional heirloom weapons of Bengkulu symbolizing authority and protection." }
+            },
+            {
+                name: "Riau",
+                titleID: "Kekayaan Budaya Riau",
+                titleEN: "Riau Culture",
+                img: "riau.jpg",
+                nicknameID: "Bumi Lancang Kuning • Gerbang Budaya Melayu",
+                nicknameEN: "Land of Lancang Kuning • Gateway of Malay Culture",
+                descID: "Riau merupakan salah satu pusat kebudayaan Melayu di Sumatera yang dialiri sungai-sungai besar seperti Sungai Siak dan Sungai Kampar, dengan tradisi pantun, gurindam, dan seni pertunjukan yang kental.",
+                descEN: "Riau is a major center of Malay culture in Sumatra crossed by major rivers like Siak and Kampar, known for poetic traditions, gurindam, and performing arts.",
+                capital: "Pekanbaru",
+                tribe: "Melayu, Sakai, Talang Mamak, Bonai",
+                language: "Bahasa Melayu Riau",
+                food: "Gulai Ikan Patin, Mie Sagu, Bolu Kemojo",
+                house: { name: "Rumah Melayu Salaso Jatuh Kembar", img: "salaso jatuh kembar.jpg", descID: "Rumah adat Melayu Riau berbentuk panggung dengan selasar kembar yang melambangkan keterbukaan.", descEN: "Traditional Riau Malay stilt house with twin side galleries symbolizing openness." },
+                attire: { name: "Pakaian Melayu Riau", img: "melayu riau.jpg", descID: "Baju kurung teluk belanga dan kebaya labuh yang sopan serta sarat nilai kesantunan Melayu.", descEN: "Modest Teluk Belanga tunic and long kebaya embodying Malay refinement and grace." },
+                dance: { name: "Tari Zapin", video: "zapin.mp4", descID: "Tarian tradisional bernapas Melayu dan Islam dengan gerak kaki yang lincah dan tertib.", descEN: "Traditional Malay dance with Islamic influences featuring lively and disciplined footwork." },
+                music: { name: "Gambus", img: "gambus.jpg", descID: "Alat musik petik gambus dan perkusi rebana kompang pengiring zapin serta acara adat.", descEN: "Plucked gambus lute and kompang frame drums accompanying zapin and traditional events." },
+                weapon: { name: "Pedang Jenawi", img: "pedang jenawi.jpg", descID: "Senjata tradisional Melayu Riau yang digunakan dalam tradisi kepahlawanan dan adat.", descEN: "Traditional Riau Malay blades associated with martial heritage and custom." }
+            },
+            {
+                name: "Kepulauan Riau",
+                titleID: "Kekayaan Budaya Kepulauan Riau",
+                titleEN: "Riau Islands Culture",
+                img: "kepriau.jpg",
+                nicknameID: "Bunda Tanah Melayu • Negeri Segantang Lada",
+                nicknameEN: "Motherland of Malay • Archipelago of Spice & Heritage",
+                descID: "Kepulauan Riau terdiri dari gugusan pulau yang bersejarah sebagai pusat kesultanan Melayu dan jalur pelayaran maritim internasional, dengan warisan sastra, seni, dan kehidupan pesisir yang khas.",
+                descEN: "The Riau Islands consist of numerous islands steeped in Malay sultanate history and maritime trade routes, rich in literary, artistic, and coastal traditions.",
+                capital: "Tanjungpinang",
+                tribe: "Melayu, Laut, Bugis, Tionghoa",
+                language: "Bahasa Melayu Kepulauan Riau",
+                food: "Otak-Otak, Gonggong, Luti Geneng",
+                house: { name: "Rumah Belah Bubung", img: "belah bubung.jpg", descID: "Rumah panggung pesisir Melayu dengan atap memanjang dan sirkulasi udara yang sejuk.", descEN: "Coastal Malay stilt house with an elongated roof ridge designed for cool sea breezes." },
+                attire: { name: "Kebaya Labuh", img: "kebaya labuh.jpg", descID: "Busana adat pesisir berbahan kain songket atau tenun yang anggun dan berwibawa.", descEN: "Graceful coastal traditional attire crafted with songket or woven textiles." },
+                dance: { name: "Tari Persembahan", video: "persembahan.mp4", descID: "Tarian penyambutan dan hiburan rakyat kepulauan yang ramah dan penuh keakraban.", descEN: "Welcoming and celebratory island dances marked by warmth and hospitality." },
+                music: { name: "Nobat", img: "nobat.jpg", descID: "Ansambel musik kerajaan dan perkusi tradisional yang mengiringi prosesi adat.", descEN: "Royal and traditional percussion ensembles accompanying ceremonial processions." },
+                weapon: { name: "Badik Tumbuk Lada", img: "tumbuk lada.jpg", descID: "Senjata pusaka Melayu kepulauan yang melambangkan keberanian dan kehormatan.", descEN: "Island Malay heirloom blades symbolizing courage and honor." }
+            },
+            {
+                name: "Jambi",
+                titleID: "Kekayaan Budaya Jambi",
+                titleEN: "Jambi Culture",
+                img: "jambi.jpg",
+                nicknameID: "Bumi Sepucuk Jambi Sembilan Lurah",
+                nicknameEN: "Land of Sepucuk Jambi Sembilan Lurah",
+                descID: "Jambi memiliki jejak peradaban kuno seperti Kompleks Candi Muaro Jambi serta budaya Melayu yang berpadu dengan tradisi masyarakat pedalaman seperti Suku Anak Dalam dan Kerinci.",
+                descEN: "Jambi features ancient heritage such as the Muaro Jambi Temple complex and Malay culture intertwined with highland and forest traditions.",
+                capital: "Jambi",
+                tribe: "Melayu Jambi, Kerinci, Batin, Penghulu, Suku Anak Dalam",
+                language: "Bahasa Melayu Jambi, Kerinci",
+                food: "Tempoyak Ikan Patin, Gulai Tepek Ikan, Kopi Kerinci",
+                house: { name: "Rumah Kajang Lako", img: "kajang lako.jpg", descID: "Rumah adat Jambi berbentuk panggung dengan atap menyerupai perahu terbalik dan ukiran khas.", descEN: "Traditional Jambi stilt house with an upturned-boat-like roof and distinctive carvings." },
+                attire: { name: "Pakaian Adat Melayu Jambi", img: "melayu jambi.jpg", descID: "Busana adat bernuansa merah, emas, dan hitam dengan hiasan kepala yang megah.", descEN: "Traditional Jambi attire in rich red, gold, and black tones with ornate headpieces." },
+                dance: { name: "Tari Sekapur Sirih", video: "sekapur sirih.mp4", descID: "Tarian selamat datang menggunakan sekapur sirih sebagai lambang penghormatan kepada tamu.", descEN: "Traditional welcoming dance offering betel nut as a gesture of respect to guests." },
+                music: { name: "Gambus Jambi", img: "gambus jambi.jpg", descID: "Alat musik pengiring kesenian tradisional dan lagu daerah Jambi.", descEN: "Traditional instruments accompanying folk songs and cultural performances in Jambi." },
+                weapon: { name: "Keris Siginjai", img: "keris siginjai.jpg", descID: "Keris pusaka kebanggaan Kesultanan Jambi yang sarat nilai sejarah dan wibawa.", descEN: "Royal heirloom keris of the Jambi Sultanate rich in history and prestige." }
+            },
+            {
+                name: "Lampung",
+                titleID: "Kekayaan Budaya Lampung",
+                titleEN: "Lampung Culture",
+                img: "lampung.jpg",
+                nicknameID: "Sai Bumi Ruwa Jurai • Bumi Tapis Berseri",
+                nicknameEN: "Sai Bumi Ruwa Jurai • Land of Tapis",
+                descID: "Lampung berada di ujung selatan Pulau Sumatera dan menjadi penghubung antara Sumatera dan Jawa, terkenal dengan kain tenun tapis, aksara Lampung, serta tradisi adat Pepadun dan Saibatin.",
+                descEN: "Located at the southern tip of Sumatra bridging Sumatra and Java, Lampung is famed for woven tapis cloth, its own script, and Pepadun and Saibatin customs.",
+                capital: "Bandar Lampung",
+                tribe: "Lampung (Pepadun & Saibatin), Pubian, Sungkai, Krui",
+                language: "Bahasa Lampung (Api & Nyo)",
+                food: "Seruit, Tempoyak, Keripik Pisang",
+                house: { name: "Nuwo Sesat", img: "nuwo sesat.jpg", descID: "Balai adat atau rumah tradisional Lampung tempat bermusyawarah dan melangsungkan upacara adat.", descEN: "Traditional Lampung customary hall used for councils and ceremonial gatherings." },
+                attire: { name: "Pakaian Adat Tapis)", img: "tapis.jpg", descID: "Busana kebesaran berpadu kain tapis bersulam emas dan mahkota logam siger.", descEN: "Grand attire pairing gold-embroidered tapis cloth with the metallic siger crown." },
+                dance: { name: "Tari Sigeh Pengunten", video: "sigeh pengunten.mp4", descID: "Tarian penyambutan dan tarian adat yang menampilkan keanggunan gerak serta perhiasan khas.", descEN: "Ceremonial welcoming and traditional dances showcasing graceful movement and ornaments." },
+                music: { name: "Bende", img: "bende.jpg", descID: "Alat musik gong kecil bende dan gambus petik cetik pengiring acara adat Lampung.", descEN: "Small gong bende and plucked lute cetik accompanying Lampung traditional occasions." },
+                weapon: { name: "Badik Lampung", img: "badik lampung.jpg", descID: "Senjata tradisional khas Lampung yang melambangkan keteguhan dan kehormatan.", descEN: "Traditional Lampung blade symbolizing resilience and honor." }
+            },
+            {
+                name: "Bangka Belitung",
+                titleID: "Kekayaan Budaya Bangka Belitung",
+                titleEN: "Bangka Belitung Culture",
+                img: "bangbel.jpg",
+                nicknameID: "Negeri Serumpun Sebalai • Bumi Laskar Pelangi",
+                nicknameEN: "Serumpun Sebalai • Land of Rainbow Troops",
+                descID: "Kepulauan Bangka Belitung terkenal dengan pantai granit yang memesona, sejarah pertambangan timah, serta keharmonisan budaya Melayu dan Tionghoa dalam keseharian.",
+                descEN: "Bangka Belitung is renowned for granite-strewn beaches, tin-mining history, and everyday harmony between Malay and Chinese cultures.",
+                capital: "Pangkalpinang",
+                tribe: "Melayu Bangka, Melayu Belitung, Tionghoa",
+                language: "Bahasa Melayu Bangka, Melayu Belitung, Hakka",
+                food: "Lempah Kuning, Otak-Otak Bangka, Mie Koba",
+                house: { name: "Rumah Rakit", img: "rakit.jpg", descID: "Arsitektur rumah tradisional yang mencerminkan kehidupan perairan serta pengaruh budaya Melayu-Nusantara.", descEN: "Traditional dwellings reflecting waterway life alongside Malay and Nusantara influences." },
+                attire: { name: "Pakaian Adat Paksian", img: "paksian.jpg", descID: "Busana pengantin dan adat khas Bangka Belitung dengan nuansa merah dan hiasan kepala yang khas.", descEN: "Distinctive Bangka Belitung bridal and customary attire in red hues with unique headgear." },
+                dance: { name: "Tari Campak", video: "campak.mp4", descID: "Tarian pergaulan dan penyambutan yang ceria serta diiringi musik gambus dan gendang.", descEN: "Lively social and welcoming dances accompanied by gambus and drums." },
+                music: { name: "Dambus", img: "dambus.jpg", descID: "Alat musik petik tradisional berdawai khas Bangka Belitung yang riang dan bersemangat.", descEN: "Traditional plucked string instrument from Bangka Belitung with upbeat melodies." },
+                weapon: { name: "Parang Simujur", img: "parang simujur.jpg", descID: "Senjata dan perkakas tradisional masyarakat Bangka Belitung yang sarat nilai guna dan budaya.", descEN: "Traditional blades and tools of Bangka Belitung carrying practical and cultural value." }
+            },
+            {
+                name: "Kalimantan Barat",
+                titleID: "Kekayaan Budaya Kalimantan Barat",
+                titleEN: "West Kalimantan Culture",
+                img: "kalbar1.jpg",
+                nicknameID: "Bumi Khatulistiwa • Negeri Seribu Sungai",
+                nicknameEN: "Equator Land • Land of a Thousand Rivers",
+                descID: "Kalimantan Barat dilintasi garis khatulistiwa dan memiliki sungai-sungai besar seperti Sungai Kapuas, dengan kekayaan budaya Dayak, Melayu, dan Tionghoa yang hidup berdampingan.",
+                descEN: "Straddling the equator and watered by major rivers like the Kapuas, West Kalimantan features vibrant Dayak, Malay, and Chinese cultural traditions.",
+                capital: "Pontianak",
+                tribe: "Dayak (Kanayatn, Iban, Taman, Kayan), Melayu, Tionghoa",
+                language: "Bahasa Dayak, Melayu Pontianak, Tiochiu, Hakka",
+                food: "Chai Kue, Pengkang, Bubur Pedas Sambas",
+                house: { name: "Rumah Panjang", img: "pajang.jpg", descID: "Rumah komunal panjang berbahan kayu ulin yang menjadi pusat kehidupan sosial dan adat Dayak.", descEN: "Long communal ironwood house serving as the center of Dayak social and customary life." },
+                attire: { name: "King Bibinge", img: "king bibinge.jpg", descID: "Busana adat Dayak berbahan kulit kayu kapuo dengan motif tradisional dan manik-manik.", descEN: "Traditional Dayak attire crafted from tree bark with motifs and beadwork." },
+                dance: { name: "Tari Monong", video: "monong.mp4", descID: "Tarian ritual penyembuhan Monong serta tari Zapin yang memadukan nuansa lokal dan Melayu.", descEN: "Healing ritual dance Monong and Zapin dance blending local and Malay influences." },
+                music: { name: "Sape", img: "sape.jpg", descID: "Alat musik petik tradisional sape dan gong tawaq pengiring upacara adat Kalimantan.", descEN: "Plucked sape lute and tawaq gong accompanying traditional Kalimantan ceremonies." },
+                weapon: { name: "Mandau", img: "mandau.jpg", descID: "Senjata tradisional khas Dayak berupa parang berukir mandau dan sumpit berburu.", descEN: "Traditional Dayak weapons comprising the carved mandau blade and blowpipe sumpit." }
+            },
+            {
+                name: "Kalimantan Timur",
+                titleID: "Kekayaan Budaya Kalimantan Timur",
+                titleEN: "East Kalimantan Culture",
+                img: "kaltim.jpg",
+                nicknameID: "Benua Etam • Gerbang Ibu Kota Nusantara",
+                nicknameEN: "Benua Etam • Gateway to Nusantara",
+                descID: "Kalimantan Timur kaya akan tradisi kesultanan Kutai, budaya masyarakat Dayak Kenyah dan Bahau, serta hutan hujan tropis dan sungai Mahakam yang menjadi urat nadi kehidupan.",
+                descEN: "East Kalimantan is rich in Kutai sultanate heritage, Dayak Kenyah and Bahau traditions, tropical rainforests, and the Mahakam River.",
+                capital: "Samarinda",
+                tribe: "Dayak (Kenyah, Bahau, Modang, Busang), Kutai, Banjar, Bugis",
+                language: "Bahasa Kutai, Dayak Kenyah, Banjar",
+                food: "Ayam Cincane, Amplang, Nasi Bekepor",
+                house: { name: "Rumah Lamin", img: "lamin.jpg", descID: "Rumah adat besar dan panjang khas Kalimantan Timur dengan ukiran warna cerah penuh simbol.", descEN: "Large, long traditional East Kalimantan house adorned with colorful symbolic carvings." },
+                attire: { name: "Sapei Sapaq", img: "sapei sapaq.jpg", descID: "Busana adat Dayak Kenyah yang dihiasi sulaman manik-manik dan motif naga serta enggang.", descEN: "Dayak Kenyah traditional attire decorated with beadwork and hornbill or dragon motifs." },
+                dance: { name: "Tari Kencet Ledo", video: "kencet ledo.mp4", descID: "Tari burung enggang Kencet Ledo yang anggun dan tari topeng panen Hudoq yang sakral.", descEN: "Graceful hornbill dance Kencet Ledo and sacred harvest mask dance Hudoq." },
+                music: { name: "Jatung Utang", img: "jatung utang.jpg", descID: "Alat musik petik sape dan gambang kayu jatung utang yang berirama khas pedalaman.", descEN: "Plucked sape lute and wooden xylophone jatung utang with distinct highland rhythms." },
+                weapon: { name: "Sumpit", img: "sumpit.jpg", descID: "Senjata pusaka tradisional masyarakat Dayak yang melambangkan keberanian dan status.", descEN: "Traditional Dayak heirloom weapons symbolizing bravery and status." }
+            },
+            {
+                name: "Kalimantan Selatan",
+                titleID: "Kekayaan Budaya Kalimantan Selatan",
+                titleEN: "South Kalimantan Culture",
+                img: "kalsel1.jpg",
+                nicknameID: "Banua Banjar • Kota Seribu Sungai",
+                nicknameEN: "Banua Banjar • City of a Thousand Rivers",
+                descID: "Kalimantan Selatan kental dengan budaya Banjar yang dipengaruhi nilai-nilai Islam dan tradisi sungai seperti pasar terapung, sasirangan, serta seni bertutur madihin.",
+                descEN: "South Kalimantan is deeply rooted in Banjar culture shaped by Islamic values, river life including floating markets, sasirangan textiles, and madihin oral poetry.",
+                capital: "Banjarbaru",
+                tribe: "Banjar, Dayak Meratus, Bugis",
+                language: "Bahasa Banjar, Dayak Bukit",
+                food: "Soto Banjar, Ketupat Kandangan, Mandai",
+                house: { name: "Rumah Bubungan Tinggi", img: "bubungan tinggi.jpg", descID: "Rumah adat Banjar berarsitektur megah dengan atap curam dan tangga utama di bagian depan.", descEN: "Grand traditional Banjar house featuring a steep roof and prominent front stairs." },
+                attire: { name: "Bagajah Gamuling Baular Lulut", img: "bagajah gamuling baular.jpg", descID: "Busana pengantin adat Banjar yang dipadukan kain sasirangan dan perhiasan emas berukir.", descEN: "Traditional Banjar bridal attire paired with sasirangan cloth and carved gold ornaments." },
+                dance: { name: "Tari Baksa Kembang", video: "baksa kembang.mp4", descID: "Tarian penyambutan dan adat Banjar yang lembut, anggun, serta penuh penghormatan.", descEN: "Gentle, graceful Banjar welcoming and ceremonial dances rich in respect." },
+                music: { name: "Panting", img: "panting.jpg", descID: "Alat musik petik berdawai khas Banjar yang sering mengiringi tarian dan lagu daerah.", descEN: "Traditional plucked string instrument of Banjar accompanying dances and folk songs." },
+                weapon: { name: "Keris Bujak Barani", img: "keris bujak barani.jpg", descID: "Senjata tradisional masyarakat Banjar yang memiliki nilai historis dan adat.", descEN: "Traditional blades of Banjar holding historical and customary significance." }
+            },
+            {
+                name: "Kalimantan Tengah",
+                titleID: "Kekayaan Budaya Kalimantan Tengah",
+                titleEN: "Central Kalimantan Culture",
+                img: "kalteng.jpg",
+                nicknameID: "Bumi Tambun Bungai • Bumi Pancasila",
+                nicknameEN: "Land of Tambun Bungai • Land of Pancasila",
+                descID: "Kalimantan Tengah menjunjung tinggi falsafah Huma Betang yang menekankan persaudaraan dan kerukunan, dengan tradisi Kaharingan, ukiran kayu, serta sungai-sungai besar.",
+                descEN: "Central Kalimantan upholds the Huma Betang philosophy of brotherhood and harmony, featuring Kaharingan traditions, woodcarving, and wide rivers.",
+                capital: "Palangka Raya",
+                tribe: "Dayak Ngaju, Ot Danum, Maanyan, Lawangan",
+                language: "Bahasa Dayak Ngaju, Maanyan, Ot Danum",
+                food: "Juhu Singkah, Ikan Patin Bakar, Wadi",
+                house: { name: "Rumah Betang", img: "betang.jpg", descID: "Rumah panggung panjang khas Kalimantan Tengah sebagai simbol hidup rukun bersama.", descEN: "Long traditional Central Kalimantan stilt house symbolizing communal harmony." },
+                attire: { name: "Upak Nyamu", img: "upak nyamu.jpg", descID: "Busana adat Dayak Kalimantan Tengah dengan hiasan manik, bulu burung, dan tenun tradisional.", descEN: "Central Kalimantan Dayak attire adorned with beads, feathers, and traditional weaves." },
+                dance: { name: "Tari Balean Dadas", video: "balean dadas.mp4", descID: "Tarian tradisional yang menggambarkan ritual adat dan kisah kepahlawanan leluhur.", descEN: "Traditional dances depicting customary rituals and ancestral heroic tales." },
+                music: { name: "Garantung", img: "garantung.jpg", descID: "Alat musik gong perunggu garantung dan kecapi tradisional pengiring upacara adat.", descEN: "Bronze gong garantung and traditional kecapi accompanying customary ceremonies." },
+                weapon: { name: "Mandau", img: "mandauu.jpg", descID: "Senjata tradisional khas masyarakat Dayak yang dijaga sebagai pusaka berharga.", descEN: "Traditional Dayak weapons treasured as sacred heirlooms." }
+            },
+            {
+                name: "Kalimantan Utara",
+                titleID: "Kekayaan Budaya Kalimantan Utara",
+                titleEN: "North Kalimantan Culture",
+                img: "kalut.jpg",
+                nicknameID: "Bumi Benuanta • Provinsi Termuda di Borneo",
+                nicknameEN: "Bumi Benuanta • Northern Borneo Frontier",
+                descID: "Kalimantan Utara berbatasan langsung dengan daratan Sabah (Malaysia) dan memiliki perpaduan budaya Tidung, Bulungan, Dayak, dan pesisir yang kaya akan tradisi bahari.",
+                descEN: "Bordering Sabah, North Kalimantan features a blend of Tidung, Bulungan, Dayak, and coastal cultures rich in maritime traditions.",
+                capital: "Tanjung Selor",
+                tribe: "Tidung, Bulungan, Dayak (Lundayeh, Kenyah, Kayan)",
+                language: "Bahasa Tidung, Bulungan, Dayak Lundayeh",
+                food: "Kepiting Soka, Nasi Subut, Lawa",
+                house: { name: "Rumah Baloy", img: "baloy.jpg", descID: "Rumah adat masyarakat Tidung yang sarat makna filosofis dan kearifan lokal.", descEN: "Traditional Tidung house rich in philosophical meaning and local wisdom." },
+                attire: { name: "Pakaian Adat Ta'a", img: "ta'a.jpg", descID: "Busana adat dengan motif dan hiasan manik khas masyarakat adat Kalimantan Utara.", descEN: "Traditional attire featuring beadwork and motifs characteristic of North Kalimantan." },
+                dance: { name: "Tari Jepen", video: "jepen.mp4", descID: "Tarian tradisional yang memadukan unsur budaya lokal dan pengaruh Melayu pesisir.", descEN: "Traditional dances blending local heritage with coastal Malay influences." },
+                music: { name: "Gambus Bulungan", img: "gambus bulungan.jpg", descID: "Alat musik petik tradisional yang mengiringi tarian dan acara adat masyarakat.", descEN: "Traditional plucked instruments accompanying dances and community ceremonies." },
+                weapon: { name: "Gayang", img: "gayang.jpg", descID: "Senjata tradisional pusaka yang melambangkan keberanian dan kehormatan adat.", descEN: "Traditional heirloom blades symbolizing courage and customary honor." }
+            },
+            {
+                name: "Banten",
+                titleID: "Kekayaan Budaya Banten",
+                titleEN: "Banten Culture Heritage",
+                img: "banten.jpg",
+                nicknameID: "Bumi Jawara • Gerbang Barat Pulau Jawa",
+                nicknameEN: "Land of Jawara • Western Gateway of Java",
+                descID: "Banten memiliki sejarah panjang sebagai pusat kesultanan Islam di ujung barat Jawa, tradisi masyarakat adat Baduy yang menjaga kelestarian alam, serta seni bela diri dan musik tradisional yang khas.",
+                descEN: "Banten has a rich history as a western Java Islamic sultanate, Baduy indigenous traditions preserving nature, and distinctive martial and musical arts.",
+                capital: "Serang",
+                tribe: "Banten (Sunda Banten), Baduy",
+                language: "Bahasa Sunda Banten, Jawa Banten",
+                food: "Sate Bandeng, Rabeg, Nasi Sumsum",
+                house: { name: "Rumah Adat Baduy", img: "baduy.jpg", descID: "Rumah panggung tradisional berbahan kayu dan bambu tanpa paku yang selaras dengan alam.", descEN: "Traditional stilt house made of wood and bamboo without nails in harmony with nature." },
+                attire: { name: "Pangsi", img: "pangsi.jpg", descID: "Busana serba hitam pangsi bagi pria dan kebaya panjang landung bagi wanita yang bersahaja.", descEN: "Simple black pangsi attire for men and long landung kebaya for women." },
+                dance: { name: "Tari Merak", video: "merak.mp4", descID: "Tarian yang menampilkan keanggunan gerak serta kekompakan irama tradisi setempat.", descEN: "Dances showcasing graceful movement and rhythmic cohesion rooted in local tradition." },
+                music: { name: "Dogdog Loor", img: "dogdog loor.jpg", descID: "Ansambel gendang dogdog dan bambu angklung gubrag yang dimainkan pada upacara adat.", descEN: "Dogdog drum ensemble and angklung gubrag bamboo played during customary ceremonies." },
+                weapon: { name: "Golok Ciomas", img: "golok ciomas.jpg", descID: "Golok tempa tradisional terkenal kuat dan berwibawa sebagai warisan pandai besi Banten.", descEN: "Forged traditional machetes renowned for strength and craftsmanship in Banten." }
+            },
+            {
+                name: "DKI Jakarta",
+                titleID: "Kekayaan Budaya DKI Jakarta",
+                titleEN: "DKI Jakarta Culture",
+                img: "DKI.jpg",
+                nicknameID: "Kota Metropolitan • Rumah Budaya Betawi",
+                nicknameEN: "Metropolitan Hub • Home of Betawi Culture",
+                descID: "DKI Jakarta merupakan pusat pemerintahan dan pertemuan berbagai budaya Nusantara, dengan akar budaya Betawi yang ceria, terbuka, dan kaya akan kuliner, teater, serta musik khas.",
+                descEN: "DKI Jakarta is Indonesia's administrative and cultural crossroads, rooted in lively, welcoming Betawi heritage rich in cuisine, theater, and music.",
+                capital: "Jakarta",
+                tribe: "Betawi (serta percampuran beragam suku Nusantara)",
+                language: "Bahasa Melayu Betawi",
+                food: "Kerak Telor, Nasi Uduk, Soto Betawi",
+                house: { name: "Rumah Kebaya", img: "rumah kebaya.jpg", descID: "Rumah adat Betawi dengan atap pelana berlipat yang menyerupai lipatan baju kebaya.", descEN: "Traditional Betawi house featuring a folded gable roof resembling a folded kebaya." },
+                attire: { name: "Abang None", img: "abang none.jpg", descID: "Busana khas Betawi yang memadukan sentuhan Melayu, Tionghoa, Arab, dan Eropa.", descEN: "Distinctive Betawi attire blending Malay, Chinese, Arab, and European influences." },
+                dance: { name: "Tari Yapong", video: "yapong.mp4", descID: "Tarian Betawi yang dinamis, ekspresif, dan sering tampil dalam pertunjukan rakyat.", descEN: "Dynamic, expressive Betawi dances featured in traditional folk performances." },
+                music: { name: "Gambang Kromong", img: "gambang kromong.jpg", descID: "Musik gambang kromong perpaduan Betawi-Tionghoa dan ansambel tiup tanjidor yang meriah.", descEN: "Betawi-Chinese gambang kromong music and lively tanjidor wind ensemble." },
+                weapon: { name: "Golok", img: "golok.jpg", descID: "Senjata tradisional khas Betawi yang lekat dengan tradisi silat dan kehormatan.", descEN: "Traditional Betawi blade closely tied to pencak silat and local honor." }
+            },
+            {
+                name: "Jawa Barat",
+                titleID: "Kekayaan Budaya Jawa Barat",
+                titleEN: "West Java Culture",
+                img: "jabar.jpg",
+                nicknameID: "Tatar Sunda • Bumi Parahyangan",
+                nicknameEN: "Sundanese Land • Land of Parahyangan",
+                descID: "Jawa Barat merupakan tanah budaya Sunda yang terkenal dengan keramahan masyarakatnya, pegunungan yang sejuk, seni wayang golek, angklung, serta filosofi hidup silih asah, silih asih, silih asuh.",
+                descEN: "West Java is the homeland of Sundanese culture, known for warm hospitality, cool highlands, wayang golek, angklung, and mutual care values.",
+                capital: "Bandung",
+                tribe: "Sunda",
+                language: "Bahasa Sunda",
+                food: "Nasi Timbel, Seblak, Karedok",
+                house: { name: "Kasepuhan Badak Heuay", img: "kasepuhan badak heuay.jpg", descID: "Arsitektur tradisional Sunda dengan bentuk atap unik menyerupai badak yang sedang menguap.", descEN: "Traditional Sundanese roof style resembling a yawning rhino." },
+                attire: { name: "Kebaya Sunda", img: "kebaya sunda.jpg", descID: "Busana Sunda yang rapi dan elegan, sering dipadukan dengan iket kepala atau kain batik.", descEN: "Neat and elegant Sundanese attire often paired with headcloths or batik." },
+                dance: { name: "Tari Jaipong", video: "jaipong.mp4", descID: "Tari jaipong yang energik dan tari merak yang menggambarkan keindahan burung merak.", descEN: "Energetic jaipong dance and peacock dance portraying the grace of a peacock." },
+                music: { name: "Angklung", img: "angklung.jpg", descID: "Alat musik bambu angklung yang mendunia serta calung bambu pukulan khas Sunda.", descEN: "World-famous bamboo angklung and struck bamboo calung from Sunda." },
+                weapon: { name: "Kujang", img: "kujang.jpg", descID: "Senjata pusaka khas Sunda berbentuk melengkung dengan makna filosofis yang mendalam.", descEN: "Curved traditional Sundanese heirloom weapon rich in philosophical symbolism." }
+            },
+            {
+                name: "Jawa Tengah",
+                titleID: "Kekayaan Budaya Jawa Tengah",
+                titleEN: "Central Java Culture",
+                img: "jateng2.jpg",
+                nicknameID: "Jantung Budaya Jawa • Bumi Candi Borobudur",
+                nicknameEN: "Heart of Javanese Culture • Land of Borobudur",
+                descID: "Jawa Tengah menyimpan warisan adiluhung seperti Candi Borobudur, tradisi keraton, seni batik, wayang kulit, serta tata krama dan filosofi Jawa yang halus.",
+                descEN: "Central Java preserves classical heritage including Borobudur Temple, court traditions, batik, wayang kulit, and refined Javanese etiquette.",
+                capital: "Semarang",
+                tribe: "Jawa",
+                language: "Bahasa Jawa",
+                food: "Lumpia Semarang, Soto Kudus, Gudeg",
+                house: { name: "Joglo", img: "joglo.jpg", descID: "Rumah tradisional Jawa beratap tinggi berjenjang di tengah yang melambangkan wibawa.", descEN: "Traditional Javanese house with a soaring central tiered roof symbolizing dignity." },
+                attire: { name: "Jawi Jangkep", img: "jawi jangkep.jpg", descID: "Busana adat Jawa lengkap dengan beskap, blangkon, dan kain jarik batik.", descEN: "Traditional Javanese attire complete with beskap jacket, blangkon headdress, and batik cloth." },
+                dance: { name: "Tari Serimpi", video: "serimpi.mp4", descID: "Tarian klasik keraton Jawa yang lembut, sakral, dan penuh ketenangan batin.", descEN: "Classical Javanese court dances marked by gentle, sacred, and serene movements." },
+                music: { name: "Gamelan", img: "gamelan.jpg", descID: "Ansambel musik perunggu dan perkusi kendang yang mengatur dinamika irama Jawa.", descEN: "Bronze ensemble and kendang percussion guiding the tempo and mood of Javanese arts." },
+                weapon: { name: "Keris", img: "keris.jpg", descID: "Senjata pusaka berlekuk dengan pamor khas yang sarat nilai seni dan spiritualitas.", descEN: "Wavy traditional blade with distinctive pamor patterns valued for art and heritage." }
+            },
+            {
+                name: "Daerah Istimewa Yogyakarta",
+                titleID: "Kekayaan Budaya D.I. Yogyakarta",
+                titleEN: "D.I. Yogyakarta Culture",
+                img: "yogya.jpg",
+                nicknameID: "Kota Pelajar • Daerah Istimewa Beradat",
+                nicknameEN: "City of Culture & Education • Royal Special Region",
+                descID: "Daerah Istimewa Yogyakarta merupakan kawasan bersejarah yang menjaga tradisi Kesultanan Ngayogyakarta Hadiningrat dan Kadipaten Pakualaman, berpadu dengan atmosfer kota pendidikan dan seni.",
+                descEN: "D.I. Yogyakarta is a historic region preserving the traditions of the Yogyakarta Sultanate and Pakualaman alongside a vibrant arts and student hub.",
+                capital: "Yogyakarta",
+                tribe: "Jawa",
+                language: "Bahasa Jawa",
+                food: "Gudeg Jogja, Bakpia Pathok, Sate Klathak",
+                house: { name: "Bangsal Kencono", img: "bangsal kencono.jpg", descID: "Arsitektur pendopo dan joglo tradisional yang mencerminkan keagungan adat Mataram.", descEN: "Traditional pendopo and joglo architecture reflecting classical Mataram grandeur." },
+                attire: { name: "Surjan", img: "surjan.jpg", descID: "Busana adat Yogyakarta dengan motif lurik surjan atau busana kebesaran kesatrian.", descEN: "Yogyakarta traditional attire featuring striped lurik surjan or formal kesatrian dress." },
+                dance: { name: "Tari Bedhaya", video: "bedhaya.mp4", descID: "Tarian sakral bernilai filosofis tinggi yang diwariskan dalam tradisi keraton.", descEN: "Sacred dances of deep philosophical meaning preserved in royal court tradition." },
+                music: { name: "Gamelan Yogyakarta", img: "gamelan yogyakarta.jpg", descID: "Gamelan khas Yogyakarta dengan karakter tabuhan yang tegas, terstruktur, dan berwibawa.", descEN: "Yogyakarta gamelan known for crisp, structured, and dignified percussion." },
+                weapon: { name: "Keris", img: "keris yogya.jpg", descID: "Pusaka tradisional Jawa yang dihormati sebagai bagian dari warisan budaya adiluhung.", descEN: "Traditional Javanese heirloom blade revered as part of classical heritage." }
+            },
+            {
+                name: "Jawa Timur",
+                titleID: "Kekayaan Budaya Jawa Timur",
+                titleEN: "East Java Culture",
+                img: "jatim.jpg",
+                nicknameID: "Bumi Majapahit • Gerbang Timur Pulau Jawa",
+                nicknameEN: "Land of Majapahit • Eastern Gateway of Java",
+                descID: "Jawa Timur memiliki jejak kejayaan Majapahit serta keragaman budaya Arek, Mataraman, Pandalungan, Madura, dan Osing yang ekspresif, tegas, dan penuh semangat.",
+                descEN: "East Java holds the legacy of Majapahit and diverse regional cultures including Arek, Mataraman, Pandalungan, Madurese, and Osing.",
+                capital: "Surabaya",
+                tribe: "Jawa, Madura, Osing, Tengger",
+                language: "Bahasa Jawa, Madura, Osing",
+                food: "Rawon, Rujak Cingur, Tahu Tek",
+                house: { name: "Joglo Situbondo", img: "joglo situbondo.jpg", descID: "Rumah tradisional Jawa Timur dengan karakter arsitektur daerah yang kokoh dan fungsional.", descEN: "Traditional East Javanese house featuring sturdy and functional regional architecture." },
+                attire: { name: "Pesa'an", img: "pesa'an.jpg", descID: "Busana khas bernuansa berani dan berwibawa yang mencerminkan karakter masyarakat pesisir dan timur.", descEN: "Bold, dignified traditional attire reflecting coastal and eastern cultural character." },
+                dance: { name: "Tari Remo", video: "remo.mp4", descID: "Tari remo yang gagah penuh semangat dan reog ponorogo yang spektakuler dengan topeng singa barong.", descEN: "Spirited remo dance and dramatic Reog Ponorogo featuring the ornate singa barong mask." },
+                music: { name: "Saron", img: "saron.jpg", descID: "Musik gamelan Jawa Timur yang dinamis dan bersemangat mengiringi kesenian rakyat.", descEN: "Dynamic, spirited East Javanese gamelan accompanying folk performances." },
+                weapon: { name: "Clurit", img: "clurit.jpg", descID: "Clurit melengkung yang ikonik serta keris tradisional sebagai bagian dari warisan budaya.", descEN: "Iconic curved clurit blade and traditional keris as part of regional heritage." }
+            },
+            {
+                name: "Bali",
+                titleID: "Kekayaan Budaya Bali",
+                titleEN: "Bali Culture",
+                img: "bali1.jpg",
+                nicknameID: "Pulau Dewata • Pulau Seribu Pura",
+                nicknameEN: "Island of the Gods • Island of a Thousand Temples",
+                descID: "Bali terkenal di seluruh dunia atas harmoni kehidupan masyarakatnya yang berlandaskan filosofi Tri Hita Karana, seni ukir, tari sakral, sistem irigasi subak, serta upacara adat yang memukau.",
+                descEN: "Bali is world-renowned for harmony guided by Tri Hita Karana, woodcarving, sacred dances, subak irrigation, and vibrant ceremonies.",
+                capital: "Denpasar",
+                tribe: "Bali",
+                language: "Bahasa Bali",
+                food: "Ayam Betutu, Nasi Campur Bali, Sate Lilit",
+                house: { name: "Gapura Candi Bentar", img: "gapura candi bentar.jpg", descID: "Gapura terbelah simetris khas Bali yang menjadi pintu masuk pekarangan rumah dan pura.", descEN: "Symmetrical split gate characteristic of Balinese compounds and temples." },
+                attire: { name: "Payas Agung", img: "payas agung.jpg", descID: "Busana kebesaran Bali yang mewah dengan mahkota, kain songket, dan perhiasan keemasan.", descEN: "Opulent Balinese ceremonial attire featuring crowns, songket, and gold ornaments." },
+                dance: { name: "Tari Kecak", video: "kecak.mp4", descID: "Tari kecak dengan paduan suara cak yang dramatis dan tari pendet yang anggun menyebarkan bunga.", descEN: "Dramatic chanted kecak dance and graceful pendet dance offering flower petals." },
+                music: { name: "Cengceng", img: "cengceng.jpg", descID: "Gamelan Bali yang cepat dan menggetarkan berpadu simbal perunggu cengceng.", descEN: "Fast, vibrant Balinese gamelan paired with interlocking cengceng cymbals." },
+                weapon: { name: "Keris", img: "keris bali.jpg", descID: "Keris Bali dengan gagang dan sarung berukir indah yang memiliki nilai sakral dan seni tinggi.", descEN: "Balinese keris with intricately carved hilt and scabbard carrying high artistic and sacred value." }
+            },
+            {
+                name: "Nusa Tenggara Timur",
+                titleID: "Kekayaan Budaya Nusa Tenggara Timur",
+                titleEN: "East Nusa Tenggara Culture",
+                img: "ntt.jpg",
+                nicknameID: "Bumi Flobamora • Negeri Tenun & Sasando",
+                nicknameEN: "Land of Flobamora • Land of Ikat & Sasando",
+                descID: "Nusa Tenggara Timur terdiri dari gugusan pulau seperti Flores, Sumba, dan Timor yang kaya akan kain tenun ikat, arsitektur adat unik, alat musik sasando, serta tradisi komunal yang kuat.",
+                descEN: "East Nusa Tenggara spans islands like Flores, Sumba, and Timor, rich in ikat weaving, distinct traditional architecture, sasando music, and communal traditions.",
+                capital: "Kupang",
+                tribe: "Atoni, Manggarai, Ngada, Sumba, Rote, Helong",
+                language: "Bahasa Dawan, Manggarai, Tetun, Rote, Kupang Malay",
+                food: "Se'i Sapi, Jagung Bose, Catemak Jagung",
+                house: { name: "Musalaki", img: "musalaki.jpg", descID: "Rumah adat berbentuk kerucut seperti Mbaru Niang di Wae Rebo yang melambangkan perlindungan.", descEN: "Cone-shaped traditional houses like Mbaru Niang symbolizing shelter and unity." },
+                attire: { name: "Tenun Ikat", img: "tenun ikat.jpg", descID: "Kain tenun ikat buatan tangan dengan motif simbolik tiap daerah di NTT.", descEN: "Handwoven ikat textiles featuring symbolic motifs unique to each NTT region." },
+                dance: { name: "Tari Caci", video: "caci.mp4", descID: "Tari perang dan ketangkasan Caci di Manggarai serta tari penyambutan Likurai yang penuh semangat.", descEN: "Martial skill dance Caci in Manggarai and spirited welcoming Likurai dance." },
+                music: { name: "Sasando", img: "sasando.jpg", descID: "Alat musik petik berdawai sasando dari Rote dengan resonator daun lontar yang merdu.", descEN: "Plucked sasando string instrument from Rote with a lontar palm leaf resonator." },
+                weapon: { name: "Parang Sundu", img: "parang sandu.jpg", descID: "Senjata tradisional masyarakat NTT yang digunakan dalam upacara dan tradisi adat.", descEN: "Traditional NTT blade used in ceremonial and customary traditions." }
+            },
+            {
+                name: "Nusa Tenggara Barat",
+                titleID: "Kekayaan Budaya Nusa Tenggara Barat",
+                titleEN: "West Nusa Tenggara Culture",
+                img: "ntb.jpg",
+                nicknameID: "Bumi Gora • Negeri Seribu Masjid",
+                nicknameEN: "Bumi Gora • Island of Heritage & Mountains",
+                descID: "Nusa Tenggara Barat meliputi Pulau Lombok dan Pulau Sumbawa dengan pesona Gunung Rinjani, tenun songket dan ikat, budaya Sasak, Samawa, dan Mbojo, serta tradisi perayaan yang meriah.",
+                descEN: "West Nusa Tenggara encompasses Lombok and Sumbawa with Mount Rinjani, songket and ikat weaving, and Sasak, Samawa, and Mbojo traditions.",
+                capital: "Mataram",
+                tribe: "Sasak, Samawa, Mbojo",
+                language: "Bahasa Sasak, Samawa, Bima (Mbojo)",
+                food: "Ayam Taliwang, Plecing Kangkung, Rarang",
+                house: { name: "Bale Tani", img: "bale tani.jpg", descID: "Rumah adat Sasak yang terbuat dari bahan alami seperti bambu, kayu, dan kotoran sapi yang dipadatkan.", descEN: "Traditional Sasak dwelling built from natural materials like bamboo, wood, and compacted earth." },
+                attire: { name: "Lambung", img: "lambung.jpg", descID: "Busana adat Lombok berupa baju lambung bagi perempuan dan pegon bagi laki-laki.", descEN: "Traditional Lombok attire featuring lambung tunics for women and pegon jackets for men." },
+                dance: { name: "Tari Gendang Beleq", video: "gendang beleq.mp4", descID: "Tarian bersemangat yang diiringi tabuhan gendang besar serta tari klasik Lenggo.", descEN: "Spirited dances accompanied by large drums alongside classical Lenggo dance." },
+                music: { name: "Sarone", img: "sarone.jpg", descID: "Ansambel gendang besar gendang beleq yang menggelegar pada acara adat dan penyambutan.", descEN: "Resounding large drum ensemble gendang beleq played during ceremonies and welcomes." },
+                weapon: { name: "Keris Lombok", img: "keris lombok.jpg", descID: "Senjata pusaka tradisional khas Lombok yang memiliki ciri ukiran dan nilai adat.", descEN: "Traditional Lombok heirloom blade with distinct carving and customary value." }
+            },
+            {
+                name: "Gorontalo",
+                titleID: "Kekayaan Budaya Gorontalo",
+                titleEN: "Gorontalo Culture",
+                img: "gorontalo.jpg",
+                nicknameID: "Bumi Serambi Madinah • Negeri Hulondalo",
+                nicknameEN: "Veranda of Medina • Hulondalo Land",
+                descID: "Gorontalo di bagian utara Sulawesi memiliki adat istiadat yang berlandaskan falsafah 'Adat Bersendikan Syara, Syara Bersendikan Kitabullah', sulaman karawo yang halus, dan seni budaya yang khas.",
+                descEN: "Gorontalo in northern Sulawesi features customs guided by Islamic-customary harmony, intricate karawo embroidery, and distinct performing arts.",
+                capital: "Gorontalo",
+                tribe: "Gorontalo (Hulondalo)",
+                language: "Bahasa Gorontalo",
+                food: "Binte Biluhuta, Ayam Iloni, Ilabulo",
+                house: { name: "Dulohupa", img: "dulohupa.jpg", descID: "Rumah adat Gorontalo berbentuk panggung dengan atap bersusun yang digunakan untuk musyawarah adat.", descEN: "Traditional Gorontalo stilt house with layered roofs used for customary councils." },
+                attire: { name: "Makuta", img: "makuta.jpg", descID: "Busana kebesaran adat Gorontalo yang kaya warna dan perhiasan kepala makuta.", descEN: "Grand Gorontalo traditional attire rich in colors and the makuta headpiece." },
+                dance: { name: "Tari Dana-Dana", video: "dana dana.mp4", descID: "Tarian tradisional Gorontalo yang mencerminkan keanggunan, kebersamaan, dan nilai budaya.", descEN: "Traditional Gorontalo dances reflecting grace, togetherness, and cultural values." },
+                music: { name: "Polopalo", img: "polopalo.jpg", descID: "Alat musik bambu pukul polopalo dan gendang ganda yang unik dan ritmis.", descEN: "Struck bamboo instrument polopalo and rhythmic ganda drums." },
+                weapon: { name: "Wamilo", img: "wamilo.jpg", descID: "Senjata tradisional Gorontalo yang menjadi bagian dari kelengkapan adat dan sejarah.", descEN: "Traditional Gorontalo blades forming part of ceremonial and historical heritage." }
+            },
+            {
+                name: "Sulawesi Barat",
+                titleID: "Kekayaan Budaya Sulawesi Barat",
+                titleEN: "West Sulawesi Culture",
+                img: "sulbar.jpg",
+                nicknameID: "Bumi Malaqbi • Negeri Mandar",
+                nicknameEN: "Malaqbi Land • Mandar Heritage",
+                descID: "Sulawesi Barat didominasi budaya Mandar yang terkenal dengan tradisi pelayaran perahu sandeq, tenun sutra Mandar, seni tari kipas, serta nilai-nilai luhur masyarakat pesisir dan pegunungan.",
+                descEN: "West Sulawesi centers on Mandar culture, known for sandeq sailing traditions, Mandar silk weaving, fan dances, and coastal-highland values.",
+                capital: "Mamuju",
+                tribe: "Mandar, Mamasa, Toraja, Bugis",
+                language: "Bahasa Mandar, Mamasa",
+                food: "Jepa, Bau Piapi, Loka Anjoroi",
+                house: { name: "Boyang", img: "boyang.jpg", descID: "Rumah panggung tradisional Mandar yang bertingkat dan mencerminkan status sosial pemiliknya.", descEN: "Traditional tiered Mandar stilt house reflecting social standing and heritage." },
+                attire: { name: " Mandar", img: "mandar.jpg", descID: "Busana adat Mandar yang dipadukan tenun sutra bermotif khas dan perhiasan tradisional.", descEN: "Traditional Mandar attire paired with distinctive woven silk and ornaments." },
+                dance: { name: "Tari Patuddu", video: "patuddu.mp4", descID: "Tarian penyambutan dan pertunjukan kipas yang anggun serta penuh keakraban.", descEN: "Graceful welcoming and fan dances full of warmth and elegance." },
+                music: { name: "Keso-Keso", img: "keso keso.jpg", descID: "Alat musik gesek keso-keso dan petik kecapi yang menghadirkan melodi tradisional khas.", descEN: "Bowed keso-keso and plucked kecapi creating distinctive traditional melodies." },
+                weapon: { name: "Badik Mandar", img: "badik mandar.jpg", descID: "Senjata tradisional khas Mandar yang melambangkan keberanian dan harga diri.", descEN: "Traditional Mandar blade symbolizing courage and personal honor." }
+            },
+            {
+                name: "Sulawesi Tengah",
+                titleID: "Kekayaan Budaya Sulawesi Tengah",
+                titleEN: "Central Sulawesi Culture",
+                img: "sulteng.jpg",
+                nicknameID: "Negeri Seribu Megalit • Bumi Tadulako",
+                nicknameEN: "Land of Megaliths • Land of Tadulako",
+                descID: "Sulawesi Tengah memiliki kekayaan situs megalitikum di Lembah Bada dan Lore Lindu, tradisi tenun kulit kayu dan tenun donggala, serta keragaman suku seperti Kaili, Pamona, dan Bungku.",
+                descEN: "Central Sulawesi features megalithic sites in Bada and Lore Lindu valleys, bark and donggala weaving, and diverse ethnic groups like Kaili, Pamona, and Bungku.",
+                capital: "Palu",
+                tribe: "Kaili, Pamona, Bungku, Mori, Saluan, Banggai",
+                language: "Bahasa Kaili, Pamona, Bungku, Banggai",
+                food: "Kaledo, Palumara, Uta Kelo",
+                house: { name: "Souraja", img: "souraja.jpg", descID: "Rumah adat besar khas Kaili di Palu yang dulu menjadi kediaman raja dan pusat adat.", descEN: "Large traditional Kaili house in Palu once serving as a royal and customary residence." },
+                attire: { name: "Laku Tepu", img: "laku tepu.jpg", descID: "Busana adat tradisional Sulawesi Tengah dengan paduan warna dan hiasan khas daerah.", descEN: "Traditional Central Sulawesi attire featuring regional colors and ornaments." },
+                dance: { name: "Tari Pamonte", video: "pamonte.mp4", descID: "Tari penyambutan Pamonte dan tari persahabatan Dero yang dilakukan bergandengan tangan.", descEN: "Welcoming Pamonte dance and communal Dero circle dance performed hand in hand." },
+                music: { name: "Lalove", img: "lalove.jpg", descID: "Suling tiup lalove dan rebab gesek geso-geso yang mengiringi upacara adat.", descEN: "Blown lalove flute and bowed geso-geso accompanying traditional ceremonies." },
+                weapon: { name: "Pasatimpo", img: "pasatimpo.jpg", descID: "Senjata tradisional masyarakat Sulawesi Tengah yang sarat nilai sejarah dan adat.", descEN: "Traditional Central Sulawesi blade rich in history and custom." }
+            },
+            {
+                name: "Sulawesi Utara",
+                titleID: "Kekayaan Budaya Sulawesi Utara",
+                titleEN: "North Sulawesi Culture",
+                img: "sulut.jpg",
+                nicknameID: "Bumi Nyiur Melambai • Bumi Cakalang",
+                nicknameEN: "Land of Waving Palms • Northern Sulawesi",
+                descID: "Sulawesi Utara terkenal dengan kerukunan antarumat beragama, pesona bahari Bunaken, tradisi mapalus (gotong royong), serta musik kolintang dan tarian yang penuh semangat.",
+                descEN: "North Sulawesi is noted for interfaith harmony, Bunaken marine beauty, mapalus communal cooperation, and lively kolintang music and dances.",
+                capital: "Manado",
+                tribe: "Minahasa, Mongondow, Sangihe, Talaud",
+                language: "Bahasa Melayu Manado, Minahasa, Mongondow, Sangihe",
+                food: "Tinutuan (Bubur Manado), Cakalang Fufu, Paniki",
+                house: { name: "Walewangko", img: "walewangko.jpg", descID: "Rumah panggung tradisional Minahasa yang kokoh dan sarat nilai kebersamaan.", descEN: "Sturdy traditional Minahasa stilt house embodying communal solidarity." },
+                attire: { name: "Kabasaran", img: "kabasaran.jpg", descID: "Busana adat yang tampil anggun maupun gagah merah menyala pada tari perang kabasaran.", descEN: "Traditional attire ranging from graceful ceremonial dress to bold red kabasaran warrior wear." },
+                dance: { name: "Tari Maengket", video: "maengket.mp4", descID: "Tari Maengket yang menggambarkan syukur panen dan tari Kabasaran yang gagah berani.", descEN: "Harvest thanksgiving Maengket dance and bold, martial Kabasaran dance." },
+                music: { name: "Kolintang", img: "kolintang.jpg", descID: "Alat musik perkusi kayu kolintang yang melodis serta salude khas kepulauan utara.", descEN: "Melodic wooden percussion kolintang and northern island salude traditions." },
+                weapon: { name: "Parang Bendrong", img: "parang bendrong.jpg", descID: "Parang tradisional masyarakat Sulawesi Utara yang bernilai budaya dan historis.", descEN: "Traditional North Sulawesi machete carrying historical and cultural value." }
+            },
+            {
+                name: "Sulawesi Tenggara",
+                titleID: "Kekayaan Budaya Sulawesi Tenggara",
+                titleEN: "Southeast Sulawesi Culture",
+                img: "sultenggara.jpg",
+                nicknameID: "Bumi Anoa • Negeri Kepulauan & Tenun",
+                nicknameEN: "Land of Anoa • Islands & Weaving Heritage",
+                descID: "Sulawesi Tenggara memiliki kekayaan budaya Tolaki, Muna, Buton, dan Moronene, benteng keraton terluas di dunia di Buton, tenun khas, serta pesisir yang indah.",
+                descEN: "Southeast Sulawesi features Tolaki, Muna, Buton, and Moronene heritage, the expansive Buton fortress, traditional weaving, and scenic coasts.",
+                capital: "Kendari",
+                tribe: "Tolaki, Muna, Buton, Moronene, Wakatobi",
+                language: "Bahasa Tolaki, Muna, Wolio/Cia-Cia, Moronene",
+                food: "Sinonggi, Lapa-Lapa, Parende",
+                house: { name: "Banua Tada", img: "banua tada.jpg", descID: "Rumah adat tradisional masyarakat Sulawesi Tenggara dengan struktur panggung khas.", descEN: "Traditional Southeast Sulawesi stilt house with distinct regional structure." },
+                attire: { name: "Babu Nggawi", img: "babu nggawi.png", descID: "Busana adat khas Tolaki yang anggun dengan sentuhan warna dan perhiasan tradisional.", descEN: "Graceful traditional Tolaki attire accented with regional colors and ornaments." },
+                dance: { name: "Tari Lariangi", video: "lariangi.mp4", descID: "Tarian tradisional yang menggambarkan keanggunan, kelincahan, dan tradisi adat setempat.", descEN: "Traditional dances expressing grace, agility, and local customary heritage." },
+                music: { name: "Ladolado", img: "ladolado.jpg", descID: "Alat musik tradisional pengiring tarian dan upacara adat masyarakat setempat.", descEN: "Traditional instruments accompanying local dances and customary ceremonies." },
+                weapon: { name: "Badik Sultra", img: "badik sultra.jpg", descID: "Senjata tradisional pusaka masyarakat Sulawesi Tenggara yang dijaga nilai adatnya.", descEN: "Traditional heirloom blades of Southeast Sulawesi preserved for customary value." }
+            },
+            {
+                name: "Sulawesi Selatan",
+                titleID: "Kekayaan Budaya Sulawesi Selatan",
+                titleEN: "South Sulawesi Culture",
+                img: "sulsel.jpg",
+                nicknameID: "Bumi Anging Mammiri • Negeri Bugis, Makassar & Toraja",
+                nicknameEN: "Land of Anging Mammiri • Bugis, Makassar & Toraja",
+                descID: "Sulawesi Selatan terkenal dengan tradisi bahari perahu pinisi, falsafah siri' na pacce, arsitektur tongkonan Toraja, busana baju bodo, serta seni musik dan tari yang memukau.",
+                descEN: "South Sulawesi is famous for pinisi sailing heritage, siri' na pacce values, Toraja tongkonan houses, baju bodo attire, and expressive arts.",
+                capital: "Makassar",
+                tribe: "Bugis, Makassar, Toraja, Mandar",
+                language: "Bahasa Bugis, Makassar, Toraja",
+                food: "Coto Makassar, Pallubasa, Konro",
+                house: { name: "Tongkonan", img: "tongkonan.jpg", descID: "Rumah adat Toraja beratap perahu melengkung tongkonan serta rumah adat besar Bugis-Makassar.", descEN: "Curved-roof Toraja tongkonan houses and grand Bugis-Makassar traditional homes." },
+                attire: { name: "Baju Bodo", img: "baju bodo.jpg", descID: "Salah satu busana adat tertua di Nusantara berbentuk longgar dengan warna-warna cerah bermakna.", descEN: "One of Nusantara's oldest traditional tunics with vibrant, meaningful colors." },
+                dance: { name: "Tari Pakarena", video: "pakarena.mp4", descID: "Tarian lembut dan penuh ketenangan yang menggambarkan keanggunan serta keharmonisan.", descEN: "Gentle, serene dances portraying grace, poise, and harmony." },
+                music: { name: "Pui-Pui", img: "pui pui.jpg", descID: "Alat musik tiup pui-pui dan petik kecapi yang mengiringi kesenian tradisional.", descEN: "Blown pui-pui and plucked kecapi accompanying traditional performances." },
+                weapon: { name: "Badik", img: "badik sulsel.jpg", descID: "Senjata tikam tradisional Bugis-Makassar yang sangat dijunjung sebagai simbol harga diri.", descEN: "Traditional Bugis-Makassar blade held in high regard as a symbol of honor." }
+            },
+            {
+                name: "Maluku Utara",
+                titleID: "Kekayaan Budaya Maluku Utara",
+                titleEN: "North Maluku Culture",
+                img: "malukut.jpg",
+                nicknameID: "Moloku Kie Raha • Negeri Empat Kesultanan",
+                nicknameEN: "Moloku Kie Raha • Land of Four Sultanates",
+                descID: "Maluku Utara memiliki sejarah rempah dan kesultanan Ternate, Tidore, Bacan, serta Jailolo yang kaya tradisi, benteng bersejarah, kuliner laut, dan tarian penuh semangat.",
+                descEN: "North Maluku holds a rich spice and sultanate history across Ternate, Tidore, Bacan, and Jailolo, with historic forts, seafood cuisine, and spirited dances.",
+                capital: "Sofifi",
+                tribe: "Ternate, Tidore, Bacan, Tobelo, Galela",
+                language: "Bahasa Ternate, Tidore, Tobelo, Melayu Maluku Utara",
+                food: "Kohu-Kohu, Gohu Ikan, Kasbi",
+                house: { name: "Sasadu", img: "sasadu.jpg", descID: "Rumah adat beratap daun sagu yang terbuka sebagai ruang musyawarah dan pertemuan warga.", descEN: "Open-sided sago-thatched traditional hall used for community gatherings and councils." },
+                attire: { name: "Manteren Lamo", img: "manteran lamo.jpg", descID: "Busana adat kebesaran kesultanan Maluku Utara yang berwibawa dan sarat makna adat.", descEN: "Dignified sultanate ceremonial attire of North Maluku rich in customary meaning." },
+                dance: { name: "Tari Cakalele", video: "cakalele.mp4", descID: "Tarian kepahlawanan dan penyambutan yang gagah, dinamis, dan penuh semangat juang.", descEN: "Bold, dynamic heroic and welcoming dances full of martial spirit." },
+                music: { name: "Fuu", img: "fuu.jpg", descID: "Tiupan kulit kerang fuu serta tabuhan tifa dan totobuang yang menghentak.", descEN: "Conch shell fuu paired with driving tifa drums and totobuang gongs." },
+                weapon: { name: "Parang Salawaku", img: "parang salawaku.jpg", descID: "Perpaduan parang dan perisai salawaku yang melambangkan keberanian dan pertahanan.", descEN: "Pairing of the parang blade and salawaku shield symbolizing courage and defense." }
+            },
+            {
+                name: "Maluku",
+                titleID: "Kekayaan Budaya Maluku",
+                titleEN: "Maluku Culture",
+                img: "maluku.jpg",
+                nicknameID: "Bumi Raja-Raja • Negeri Rempah",
+                nicknameEN: "Spice Islands • Land of Kings & Tradition",
+                descID: "Maluku terkenal sebagai pusat rempah cengkih dan pala sejak lama, dengan tradisi persaudaraan pela gandong, rumah baileo, serta musik tifa dan nyanyian kapata yang khas.",
+                descEN: "Maluku is famed for its historic clove and nutmeg spice trade, pela gandong kinship ties, baileo halls, and tifa music with kapata chants.",
+                capital: "Ambon",
+                tribe: "Ambon, Kei, Tanimbar, Buru, Seram",
+                language: "Bahasa Melayu Ambon, Kei, Buru, Alune",
+                food: "Papeda, Ikan Kuah Kuning, Kohu-Kohu",
+                house: { name: "Rumah Baileo", img: "baileo.jpg", descID: "Balai adat utama masyarakat Maluku tempat berkumpul, bermusyawarah, dan menyelenggarakan upacara.", descEN: "Primary traditional hall of Maluku for communal gatherings, councils, and ceremonies." },
+                attire: { name: "Baju Cele", img: "baju cele.jpg", descID: "Busana adat Maluku bermotif garis-garis geometris dan kotak kecil dengan warna merah cerah.", descEN: "Traditional Maluku attire featuring geometric stripes and checks in vivid red." },
+                dance: { name: "Tari Lenso", video: "lenso.mp4", descID: "Tari lenso yang ramah menggunakan sapu tangan serta tari cakalele yang gagah berani.", descEN: "Friendly handkerchief lenso dance and spirited warrior cakalele dance." },
+                music: { name: "Tifa", img: "tifa.jpg", descID: "Gendang tifa dan gong kecil totobuang yang menjadi ciri khas musik tradisional Maluku.", descEN: "Tifa drums and totobuang gongs hallmarking traditional Maluku music." },
+                weapon: { name: "Parang Salawaku", img: "parang salawaku2.jpg", descID: "Senjata tradisional parang dan tameng salawaku yang sarat nilai sejarah perjuangan.", descEN: "Traditional parang and salawaku shield steeped in historical heritage." }
+            },
+            {
+                name: "Papua Barat",
+                titleID: "Kekayaan Budaya Papua Barat",
+                titleEN: "West Papua Culture",
+                img: "papuabarat.jpg",
+                nicknameID: "Tanah Kasuari • Pesona Teluk & Pegunungan",
+                nicknameEN: "Land of Cassowary • Bays & Highlands",
+                descID: "Papua Barat memiliki kekayaan alam dan budaya pesisir serta pegunungan, termasuk tradisi ukiran, tarian adat, dan kearifan lokal masyarakat asli yang menjaga kelestarian lingkungan.",
+                descEN: "West Papua offers rich coastal and mountain nature and culture, featuring carving traditions, indigenous dances, and environmental stewardship.",
+                capital: "Manokwari",
+                tribe: "Arfak, Biak, Moi, Bomberai",
+                language: "Bahasa Hatam, Meyah, Sougb, Biak, Melayu Papua",
+                food: "Papeda, Ikan Bakar Manokwari, Udang Selingkuh",
+                house: { name: "Mod Aki Aksa", img: "mod aki aksa.jpg", descID: "Rumah adat bertiang kayu banyak di bagian bawah yang hangat dan adaptif terhadap iklim setempat.", descEN: "Traditional house supported by numerous timber posts suited to local climate and terrain." },
+                attire: { name: "Pakaian Adat Ewer", img: "ewer.jpg", descID: "Busana adat tradisional Papua Barat berbahan serat alami dengan hiasan khas.", descEN: "Traditional West Papua attire made from natural fibers with distinctive ornaments." },
+                dance: { name: "Tari Musyoh", video: "musyoh.mp4", descID: "Tarian adat yang penuh makna penghormatan, penyambutan, dan kebersamaan.", descEN: "Traditional dances expressing respect, welcoming, and communal bond." },
+                music: { name: "Pikon", img: "pikon.jpg", descID: "Alat musik pukul tifa dan dawai mulut pikon yang mengiringi tarian dan upacara.", descEN: "Struck tifa drum and mouth-resonated pikon accompanying dances and ceremonies." },
+                weapon: { name: "Pisau Belati Tulang Kasuari", img: "pisau belati tulang kasuari.jpg", descID: "Senjata dan perkakas tradisional berukir dari tulang kasuari yang bernilai budaya.", descEN: "Traditional blade carved from cassowary bone holding cultural value." }
+            },
+            {
+                name: "Papua",
+                titleID: "Kekayaan Budaya Papua",
+                titleEN: "Papua Culture",
+                img: "papua.jpg",
+                nicknameID: "Bumi Cenderawasih • Tanah Papua",
+                nicknameEN: "Land of Cenderawasih • Papua Heritage",
+                descID: "Papua terkenal dengan keindahan alam pesisir dan danau seperti Danau Sentani, seni ukir kayu dan gerabah, tarian yospan yang penuh energi, serta kearifan adat yang kuat.",
+                descEN: "Papua is renowned for coastal and lake scenery like Lake Sentani, woodcarving and pottery, energetic yospan dance, and strong customary wisdom.",
+                capital: "Jayapura",
+                tribe: "Sentani, Tobati, Biak, Waropen",
+                language: "Bahasa Sentani, Biak, Melayu Papua",
+                food: "Papeda, Ikan Kuah Kuning, Sagu Lempeng",
+                house: { name: "Rumah Honai", img: "honai.jpg", descID: "Rumah adat berbentuk bundar beratap jerami/alang-alang yang hangat dan menjadi simbol kebersamaan.", descEN: "Rounded thatched traditional dwelling symbolizing warmth and community." },
+                attire: { name: "Busana Serat Kayu", img: "busana serat kayu.jpg", descID: "Busana adat berbahan serat alam, kulit kayu, dan hiasan kepala bulu cenderawasih atau kasuari.", descEN: "Traditional attire crafted from natural fibers and bark with bird-of-paradise or cassowary plumes." },
+                dance: { name: "Tari Yospan", video: "yospan.mp4", descID: "Tari yospan yang gembira dan dinamis serta tari tradisional bernilai adat dan sejarah.", descEN: "Joyful, dynamic yospan dance alongside traditional dances carrying customary history." },
+                music: { name: "Pikon", img: "pikon1.jpg", descID: "Alat musik tradisional tifa dan pikon yang menghidupkan irama upacara dan tarian.", descEN: "Traditional tifa drums and pikon instruments energizing ceremonies and dances." },
+                weapon: { name: "Panah", img: "panah.jpg", descID: "Senjata tradisional khas Papua yang digunakan untuk berburu serta bagian dari kelengkapan adat.", descEN: "Traditional Papua bow and arrow used for hunting and ceremonial display." }
+            },
+            { 
+                name: "Papua Tengah",
+                titleID: "Kekayaan Budaya Papua Tengah",
+                titleEN: "Central Papua Culture",
+                img: "papuatengah.jpg",
+                nicknameID: "Bumi Amungsa • Jantung Pegunungan & Pesisir",
+                nicknameEN: "Amungsa Land • Highlands & Coast of Central Papua",
+                descID: "Papua Tengah membentang dari dataran tinggi hingga pesisir dengan budaya suku-suku asli yang kaya akan tradisi adat, seni tari, ukiran, dan ikatan kekeluargaan yang erat.",
+                descEN: "Central Papua stretches from highlands to coast with indigenous cultures rich in customary traditions, dances, carving, and strong kinship.",
+                capital: "Nabire",
+                tribe: "Mee, Moni, Amungme, Kamoro, Damal",
+                language: "Bahasa Ekari (Mee), Moni, Amungkal, Kamoro",
+                food: "Papeda, Ubi Jalar Bakar, Keladi",
+                house: { name: "Rumah Honai", img: "honai1.jpg", descID: "Rumah adat tradisional yang menjaga kehangatan ruang dan nilai kebersamaan keluarga.", descEN: "Traditional dwelling preserving warmth and family togetherness." },
+                attire: { name: "Ewer", img: "ewer papteng.jpg", descID: "Busana adat berbahan serat alami dan anyaman yang mencerminkan identitas budaya setempat.", descEN: "Traditional attire made from natural fibers and weaves reflecting local identity." },
+                dance: { name: "Tari Perang", video: "perang.mp4", descID: "Tarian tradisional yang menampilkan kekompakan, ketangkasan, dan semangat persatuan.", descEN: "Traditional dances showcasing unity, agility, and collective spirit." },
+                music: { name: "Triton", img: "triton.jpg", descID: "Alat musik perkusi tifa dan tiup triton pengiring acara adat dan penyambutan.", descEN: "Percussive tifa and wind triton accompanying ceremonies and welcomes." },
+                weapon: { name: "Busur", img: "busur.jpg", descID: "Senjata tradisional yang sarat makna tradisi berburu dan perlindungan adat.", descEN: "Traditional bow and arrow rooted in hunting heritage and customary protection." }
+            },
+            {
+                name: "Papua Pegunungan",
+                titleID: "Kekayaan Budaya Papua Pegunungan",
+                titleEN: "Highland Papua Culture",
+                img: "papuagunung.jpg",
+                nicknameID: "Bumi Baliem • Negeri Pegunungan Tinggi",
+                nicknameEN: "Baliem Land • High Mountain Realm",
+                descID: "Papua Pegunungan berada di kawasan Lembah Baliem dan pegunungan tinggi dengan tradisi pertanian kebun, anyaman noken, upacara adat, serta ketangguhan masyarakat pegunungan.",
+                descEN: "Highland Papua centers on the Baliem Valley and high mountains, featuring garden agriculture, noken weaving, ceremonies, and highland resilience.",
+                capital: "Jayawijaya (Wamena)",
+                tribe: "Dani, Lani, Yali, Ngalum",
+                language: "Bahasa Dani, Lani, Yali",
+                food: "Bakar Batu, Hipere (Ubi Jalar), Sayur Lembayung",
+                house: { name: "Ebe Ai", img: "ebe ai.jpg", descID: "Rumah tradisional bulat berdinding kayu dan beratap jerami tebal untuk menahan hawa dingin pegunungan.", descEN: "Circular timber and thick-thatched houses built to retain warmth in cold highland air." },
+                attire: { name: "Koteka", img: "koteka.jpg", descID: "Busana adat pegunungan yang berpadu dengan tas anyaman noken dan hiasan alami.", descEN: "Highland traditional attire paired with woven noken bags and natural ornaments." },
+                dance: { name: "Tari Perang Pegunungan", video: "perang pegunungan.mp4", descID: "Tarian tradisional bertenaga besar yang menggambarkan keberanian dan kekompakan kelompok.", descEN: "High-energy traditional dances depicting group courage and cohesion." },
+                music: { name: "Pikon", img: "pikon papeg.jpg", descID: "Alat musik tradisional pikon dan tifa yang mengiringi perayaan dan upacara adat.", descEN: "Traditional pikon and tifa accompanying celebrations and customary rites." },
+                weapon: { name: "Tombak", img: "tombak.jpg", descID: "Senjata tradisional masyarakat pegunungan yang bernilai historis dan adat.", descEN: "Traditional highland weapons holding historical and customary value." }
+            },
+            {
+                name: "Papua Selatan",
+                titleID: "Kekayaan Budaya Papua Selatan",
+                titleEN: "South Papua Culture",
+                img: "papuaselatan.jpg",
+                nicknameID: "Bumi Anim Ha • Negeri Ukiran & Rawa",
+                nicknameEN: "Anim Ha • Land of Carving & Wetlands",
+                descID: "Papua Selatan terkenal dengan seni ukir kayu Asmat yang diakui dunia, kehidupan pesisir dan rawa yang luas, serta tradisi persembahan dan musik tifa yang khas.",
+                descEN: "South Papua is renowned for world-acclaimed Asmat woodcarving, expansive coastal and wetland landscapes, and distinct offering dances and tifa music.",
+                capital: "Merauke",
+                tribe: "Marind-Anim, Asmat, Muyu, Mandobo",
+                language: "Bahasa Marind, Asmat, Muyu",
+                food: "Sagu Sep, Udang & Kepiting Bakau, Papeda",
+                house: { name: "Rumah Tinggi Asmat", img: "tinggi asmat.jpg", descID: "Rumah adat tinggi yang berperan penting dalam kehidupan sosial dan tradisi masyarakat Asmat.", descEN: "Elevated traditional hall central to Asmat social life and customs." },
+                attire: { name: "Pakaian Adat Rumbai Sagu", img: "rumbai sagu.jpg", descID: "Busana adat berbahan rumbai daun sagu dan hiasan alami khas Papua Selatan.", descEN: "Traditional attire crafted from sago palm fringes and natural South Papua ornaments." },
+                dance: { name: "Tari Persembahan Pesisir", video: "persembahan pesisir.mp4", descID: "Tarian tradisional yang penuh makna penghormatan dan persembahan adat.", descEN: "Traditional dances carrying meanings of respect and customary offering." },
+                music: { name: "Tifa Asmat", img: "tifa asmat.jpg", descID: "Gendang tifa berukir khas Asmat yang dimainkan dalam berbagai upacara adat.", descEN: "Carved Asmat tifa drums played during various customary ceremonies." },
+                weapon: { name: "Panah", img: "panah papsel.jpg", descID: "Senjata tradisional masyarakat Papua Selatan yang berakar pada tradisi berburu dan adat.", descEN: "Traditional South Papua weapons rooted in hunting and customary heritage." }
+            },
+            {
+                name: "Papua Barat Daya",
+                titleID: "Kekayaan Budaya Papua Barat Daya",
+                titleEN: "Southwest Papua Culture",
+                img: "barday.jpg",
+                nicknameID: "Gerbang Raja Ampat • Pesona Bahari Barat Daya",
+                nicknameEN: "Gateway to Raja Ampat • Southwestern Marine Gem",
+                descID: "Papua Barat Daya memiliki pesona kepulauan seperti Raja Ampat, budaya pesisir dan daratan yang kaya akan seni tari, ukiran, dan tradisi bahari yang lestari.",
+                descEN: "Southwest Papua features archipelagos like Raja Ampat alongside coastal and inland cultures rich in dances, carvings, and marine traditions.",
+                capital: "Sorong",
+                tribe: "Moi, Maya, Tehit, Seget, Matbat",
+                language: "Bahasa Moi, Maya, Tehit, Melayu Papua",
+                food: "Ikan Kuah Kuning, Papeda, Sinole",
+                house: { name: "Rumah Kaki Seribu Pesisir", img: "kaki seribu.jpg", descID: "Rumah adat bertiang kayu yang mencerminkan kearifan arsitektur masyarakat setempat.", descEN: "Timber-post traditional house reflecting local architectural wisdom." },
+                attire: { name: "Busana Adat Pesisir Raja Ampat", img: "raja ampat.jpg", descID: "Busana adat pesisir dengan hiasan alami dan motif yang mencerminkan kekayaan laut.", descEN: "Coastal traditional attire with natural ornaments and motifs reflecting marine wealth." },
+                dance: { name: "Tari Yospan Pesisir", video: "yospan pesisir.mp4", descID: "Tarian pesisir yang ceria, energik, dan menyatukan kebersamaan masyarakat.", descEN: "Lively, energetic coastal dance fostering community togetherness." },
+                music: { name: "Triton", img: "triton1.jpg", descID: "Alat musik tifa dan kerang triton pengiring penyambutan dan acara adat.", descEN: "Tifa drums and triton shells accompanying welcomes and customary events." },
+                weapon: { name: "Parang", img: "parang pabarday.jpg", descID: "Senjata dan perkakas tradisional masyarakat setempat yang bernilai adat dan sejarah.", descEN: "Traditional local blades and spears carrying customary and historical value." }
+            }
+                   ];
+
+        // Render Semua 38 Kartu Provinsi ke Grid
+        function renderProvinces() {
+            const grid = document.getElementById('provinceGrid');
+            grid.innerHTML = provincesData.map((prov, index) => `
+                <div class="card">
+                    <img src="${prov.img}" alt="${prov.name}">
+                    <div class="card-body">
+                        <button class="card-tag" onclick="openProvinceModal(${index})" title="Klik untuk melihat detail & galeri visual">
+                            ${prov.name} 🔍
+                        </button>
+                        <h3 data-id="${prov.titleID}" data-en="${prov.titleEN}">
+                            ${currentLang === 'ID' ? prov.titleID : prov.titleEN}
+                        </h3>
+                        <div class="culture-details">
+                            <p><strong data-id="🏠 Rumah Adat:" data-en="🏠 Traditional House:">${currentLang === 'ID' ? '🏠 Rumah Adat:' : '🏠 Traditional House:'}</strong> ${prov.house.name}</p>
+                            <p><strong data-id="👗 Pakaian Adat:" data-en="👗 Traditional Attire:">${currentLang === 'ID' ? '👗 Pakaian Adat:' : '👗 Traditional Attire:'}</strong> ${prov.attire.name}</p>
+                            <p><strong data-id="💃 Tarian Tradisional:" data-en="💃 Traditional Dance:">${currentLang === 'ID' ? '💃 Tarian Tradisional:' : '💃 Traditional Dance:'}</strong> ${prov.dance.name}</p>
+                            <p><strong data-id="🎵 Alat Musik:" data-en="🎵 Music Instrument:">${currentLang === 'ID' ? '🎵 Alat Musik:' : '🎵 Music Instrument:'}</strong> ${prov.music.name}</p>
+                            <p><strong data-id="🗡️ Senjata Tradisional:" data-en="🗡️ Traditional Weapon:">${currentLang === 'ID' ? '🗡️ Senjata Tradisional:' : '🗡️ Traditional Weapon:'}</strong> ${prov.weapon.name}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Buka Modal Detail Provinsi
+        function openProvinceModal(index) {
+            activeProvinceIndex = index;
+            const prov = provincesData[index];
+            const isID = currentLang === 'ID';
+
+            document.getElementById('modalTitle').innerText = isID ? `Detail Kebudayaan: ${prov.name}` : `Cultural Details: ${prov.name}`;
+            document.getElementById('modalNickname').innerText = isID ? (prov.nicknameID || "Kekayaan Budaya Nusantara") : (prov.nicknameEN || "Indonesian Cultural Heritage");
+            
+            document.getElementById('modalDesc').innerText = isID 
+                ? (prov.descID || `${prov.name} merupakan salah satu provinsi di Indonesia yang memiliki beragam warisan tradisi leluhur, mulai dari arsitektur rumah adat ${prov.house.name}, busana ${prov.attire.name}, hingga seni pertunjukan ${prov.dance.name}.`)
+                : (prov.descEN || `${prov.name} is an Indonesian province rich in ancestral heritage, featuring traditional architecture like ${prov.house.name}, ${prov.attire.name} attire, and ${prov.dance.name} performing arts.`);
+
+            document.getElementById('lblCapital').innerText = isID ? "🏛️ Ibu Kota:" : "🏛️ Capital:";
+            document.getElementById('lblTribe').innerText = isID ? "👥 Suku Utama:" : "👥 Major Tribes:";
+            document.getElementById('lblLang').innerText = isID ? "🗣️ Bahasa Daerah:" : "🗣️ Local Languages:";
+            document.getElementById('lblFood').innerText = isID ? "🍲 Kuliner Khas:" : "🍲 Signature Cuisine:";
+            document.getElementById('lblGallery').innerText = isID ? "Galeri Visual Unsur Budaya" : "Cultural Elements Visual Gallery";
+
+            document.getElementById('modalCapital').innerText = prov.capital || prov.name;
+            document.getElementById('modalTribe').innerText = prov.tribe || `Suku Asli ${prov.name}`;
+            document.getElementById('modalLang').innerText = prov.language || `Bahasa Daerah ${prov.name}`;
+            document.getElementById('modalFood').innerText = prov.food || `Kuliner Tradisional ${prov.name}`;
+
+            const items = [
+    {
+        label: isID ? "🏠 Rumah Adat" : "🏠 Traditional House",
+        name: prov.house.name,
+        img: prov.house.img || prov.img,
+        desc: isID ? (prov.house.descID || `Arsitektur rumah tradisional khas ${prov.name} yang sarat makna filosofis.`) : (prov.house.descEN || `Traditional architectural house of ${prov.name} rich in philosophy.`)
+    },
+    {
+        label: isID ? "👗 Pakaian Adat" : "👗 Traditional Attire",
+        name: prov.attire.name,
+        img: prov.attire.img || prov.img,
+        desc: isID ? (prov.attire.descID || `Busana tradisional kebanggaan masyarakat ${prov.name} untuk upacara adat.`) : (prov.attire.descEN || `Traditional ceremonial attire of ${prov.name}.`)
+    },
+    {
+        label: isID ? "💃 Tarian Tradisional" : "💃 Traditional Dance",
+        name: prov.dance.name,
+        video: prov.dance.video || null,
+        img: prov.dance.img || prov.img,
+        desc: isID ? (prov.dance.descID || `Seni tari khas ${prov.name} yang menggambarkan nilai budaya dan sejarah.`) : (prov.dance.descEN || `Traditional dance of ${prov.name} depicting cultural values and history.`)
+    },
+    {
+        label: isID ? "🎵 Alat Musik" : "🎵 Music Instrument",
+        name: prov.music.name,
+        img: prov.music.img || prov.img,
+        desc: isID ? (prov.music.descID || `Instrumen musik tradisional pengiring upacara dan kesenian ${prov.name}.`) : (prov.music.descEN || `Traditional musical instrument accompanying ceremonies in ${prov.name}.`)
+    },
+    {
+        label: isID ? "🗡️ Senjata Tradisional" : "🗡️ Traditional Weapon",
+        name: prov.weapon.name,
+        img: prov.weapon.img || prov.img,
+        desc: isID ? (prov.weapon.descID || `Senjata pusaka tradisional warisan leluhur masyarakat ${prov.name}.`) : (prov.weapon.descEN || `Ancestral traditional heirloom weapon from ${prov.name}.`)
+    }
+];
+
+document.getElementById('modalVisualGrid').innerHTML = items.map(item => `
+    <div class="visual-item">
+        ${item.video 
+            ? `<video src="${item.video}" controls muted loop playsinline onerror="this.outerHTML='<img src=\\'${item.img}\\' alt=\\'${item.name}\\'>';"></video>`
+            : `<img src="${item.img}" alt="${item.name}" onerror="this.onerror=null; this.src='${prov.img}';">`
+        }
+        <span class="badge">${item.label}</span>
+        <h4>${item.name}</h4>
+        <p>${item.desc}</p>
+    </div>
+`).join('');
+            document.getElementById('provinceModal').style.display = 'block';
+        }
+
+        function closeProvinceModal() {
+            document.getElementById('provinceModal').style.display = 'none';
+            activeProvinceIndex = null;
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('provinceModal');
+            if (event.target === modal) closeProvinceModal();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ID' ? 'EN' : 'ID';
+            const navBilingual = document.getElementById('bilingual-nav');
+            navBilingual.innerText = currentLang === 'ID' ? navBilingual.getAttribute('data-id') : navBilingual.getAttribute('data-en');
+            
+            document.querySelectorAll('[data-id]').forEach(el => {
+                if (el !== navBilingual) {
+                    el.innerText = currentLang === 'EN' ? el.getAttribute('data-en') : el.getAttribute('data-id');
+                }
+            });
+
+            renderProvinces();
+            if (activeProvinceIndex !== null) {
+                openProvinceModal(activeProvinceIndex);
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+        }
+
+        let currentFontSize = 16;
+        function changeFontSize(action) {
+            if(action === 'increase' && currentFontSize < 20) currentFontSize += 1;
+            else if(action === 'decrease' && currentFontSize > 13) currentFontSize -= 1;
+            document.documentElement.style.fontSize = currentFontSize + 'px';
+        }
+
+        // Inisialisasi tampilan saat halaman dibuka
+        renderProvinces();
+    </script>
+</body>
+</html>

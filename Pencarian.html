@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" style="font-size: 16px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusalingo - Pencarian Budaya</title>
+    <style>
+        [data-theme="dark"] {
+            --primary: #5c2c16;
+            --secondary: #b86b3b;
+            --accent: #d4a373;
+            --text: #fefae0;
+            --text-muted: #ccd5ae;
+            --card-bg: rgba(43, 28, 20, 0.9);
+            --card-hover: rgba(58, 38, 27, 0.95);
+            --nav-bg: rgba(92, 44, 22, 0.95);
+            --body-gradient: linear-gradient(rgba(43, 28, 20, 0.4), rgba(30, 18, 10, 0.5));
+            --chip-bg: rgba(92, 44, 22, 0.85);
+            --chip-active: #b86b3b;
+            --modal-bg: #241711;
+        }
+
+        [data-theme="light"] {
+            --primary: #8d5b4c;
+            --secondary: #a65d37;
+            --accent: #b0572b;
+            --text: #2b1c14;
+            --text-muted: #5c4033;
+            --card-bg: rgba(255, 253, 245, 0.92);
+            --card-hover: rgba(255, 255, 255, 0.98);
+            --nav-bg: rgba(245, 235, 220, 0.95);
+            --body-gradient: linear-gradient(rgba(240, 230, 210, 0.4), rgba(220, 205, 185, 0.5));
+            --chip-bg: rgba(220, 205, 185, 0.85);
+            --chip-active: #a65d37;
+            --modal-bg: #fffdf5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background 0.3s, color 0.3s; }
+        
+        body {
+            background: var(--body-gradient), url('background2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        nav {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; letter-spacing: 1px; color: var(--accent); }
+        .nav-links { list-style: none; display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; transition: color 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .personalization-controls {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            background: rgba(0,0,0,0.15);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+        }
+        .control-btn {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .control-btn:hover { background: var(--accent); color: white; }
+
+        .container { max-width: 1000px; margin: 3rem auto; padding: 0 1rem; }
+        .section-title { text-align: center; margin-bottom: 2rem; color: var(--accent); font-size: 2.2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.6); font-weight: 700; }
+
+        .search-box-large { display: flex; justify-content: center; margin-bottom: 3rem; }
+        .search-box-large input { width: 70%; padding: 1rem; background: rgba(254, 250, 224, 0.95); border: none; border-radius: 8px 0 0 8px; font-size: 1.1rem; outline: none; color: #2b1c14; }
+        .search-box-large button { padding: 1rem 2rem; background-color: var(--secondary); color: white; border: none; border-radius: 0 8px 8px 0; font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: 0.2s; }
+        .search-box-large button:hover { background-color: #9c572e; }
+
+        .results-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        .result-card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 163, 115, 0.25);
+            padding: 1.5rem; 
+            border-radius: 10px; 
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.4); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 1rem;
+        }
+        .result-card h4 { color: var(--accent); font-size: 1.2rem; }
+        .result-card p { color: var(--text-muted); font-size: 0.95rem; }
+        .result-card a { white-space: nowrap; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-content {
+            background-color: var(--modal-bg);
+            border: 1px solid var(--accent);
+            padding: 35px;
+            width: 100%;
+            max-width: 850px;
+            height: 88vh; 
+            display: flex;
+            flex-direction: column;
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            position: relative;
+            color: var(--text);
+        }
+        .btn-tutup {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            z-index: 10;
+        }
+        .btn-tutup:hover { background: rgba(255, 255, 255, 0.2); color: white; }
+        
+        #modalJudul { 
+            margin-top: 0; 
+            color: var(--accent); 
+            border-bottom: 2px solid rgba(212, 163, 115, 0.3); 
+            padding-bottom: 15px; 
+            font-size: 1.5rem; 
+            padding-right: 40px;
+        }
+        
+        .modal-body-scroll {
+            overflow-y: auto;
+            margin-top: 20px;
+            padding-right: 15px;
+            flex-grow: 1;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text);
+            text-align: justify;
+        }
+
+        .tradisi-box {
+            background: rgba(212, 163, 115, 0.08);
+            border: 1px solid rgba(212, 163, 115, 0.25);
+            border-radius: 12px;
+            padding: 1.4rem;
+            margin-bottom: 1.5rem;
+        }
+        .tradisi-box h4 {
+            color: var(--accent);
+            font-size: 1.15rem;
+            margin-bottom: 0.8rem;
+            text-align: left;
+        }
+        .tradisi-media {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        .tradisi-media > div {
+            width: 100%;
+            max-width: 340px;
+        }
+        .tradisi-media img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            height: auto;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            background: #1a100c;
+            display: block;
+        }
+        .media-caption {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 0.45rem;
+        }
+        
+        .modal-body-scroll::-webkit-scrollbar { width: 8px; }
+        .modal-body-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); border-radius: 4px; }
+        .modal-body-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+        footer { text-align: center; padding: 2rem; background: rgba(20, 12, 8, 0.9); color: #ccd5ae; margin-top: 5rem; border-top: 1px solid rgba(212, 163, 115, 0.2); }
+
+        @media (max-width: 600px) {
+            .tradisi-media > div {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Nusalingo</div>
+        <ul class="nav-links">
+            <li><a href="Beranda.html" data-id="Beranda" data-en="Home">Beranda</a></li>
+            <li><a href="Jelajahi Provinsi.html" data-id="Jelajahi Provinsi" data-en="Explore Province">Jelajahi Provinsi</a></li>
+            <li><a onclick="toggleLanguage()" id="bilingual-nav" data-id="Bilingual (ID)" data-en="Bilingual (EN)">Bilingual (ID)</a></li>
+            <li><a href="Pencarian.html" data-id="Pencarian" data-en="Search">Pencarian</a></li>
+            <li><a href="Quiz.html" data-id="Quiz" data-en="Quiz">Quiz</a></li>
+        </ul>
+         <div class="personalization-controls">
+            <button class="control-btn" onclick="toggleTheme()" title="Ganti Mode Gelap/Terang">🌓 Theme</button>
+            <button class="control-btn" onclick="changeFontSize('decrease')" title="Kecilkan Teks">A-</button>
+            <button class="control-btn" onclick="changeFontSize('increase')" title="Besarkan Teks">A+</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title" data-id="Pencarian Budaya Nusantara" data-en="Nusantara Culture Search">Pencarian Budaya Nusantara</h2>
+        
+        <div class="search-box-large">
+            <input type="text" id="mainSearchInput" onkeyup="performSearch()" placeholder="Ketik nama provinsi atau tradisi khusus..." data-id-ph="Ketik nama provinsi atau tradisi khusus..." data-en-ph="Type province name or special tradition...">
+            <button data-id="Cari" data-en="Search">Cari</button>
+        </div>
+
+        <div class="results-grid" id="searchResultList">
+            <div class="result-card" data-keywords="1 nanggroe aceh darussalam banda aceh meurukon panglima laot khanduri blang kuah beulangong" data-provinsi="aceh">
+                <div>
+                    <h4 data-id="1. Nanggroe Aceh Darussalam (Ibu Kota Banda Aceh)" data-en="1. Nanggroe Aceh Darussalam (Capital: Banda Aceh)">1. Nanggroe Aceh Darussalam (Ibu Kota Banda Aceh)</h4>
+                    <p data-id="Mengupas tradisi meurukon, hukum adat laot, khanduri blang, dan kuah beulangong." data-en="Exploring meurukon tradition, laot customary law, khanduri blang, and kuah beulangong.">Mengupas tradisi meurukon, hukum adat laot, khanduri blang, dan kuah beulangong.</p>
+                </div>
+                <a onclick="bukaDetail('aceh')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="2 sumatera utara medan mangokal holi fahombo eras-eras ulos" data-provinsi="sumut">
+                <div>
+                    <h4 data-id="2. Sumatera Utara (Ibu Kota Medan)" data-en="2. North Sumatra (Capital: Medan)">2. Sumatera Utara (Ibu Kota Medan)</h4>
+                    <p data-id="Tradisi pemakaman mangokal holi, lompat batu fahombo Nias, dan ritual eras-eras Karo." data-en="Mangokal holi burial tradition, Nias fahombo stone jumping, and Karo eras-eras ritual.">Tradisi pemakaman mangokal holi, lompat batu fahombo Nias, dan ritual eras-eras Karo.</p>
+                </div>
+                <a onclick="bukaDetail('sumut')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="3 sumatera selatan palembang sedekah rame rumah limas midang" data-provinsi="sumsel">
+                <div>
+                    <h4 data-id="3. Sumatera Selatan (Ibu Kota Palembang)" data-en="3. South Sumatra (Capital: Palembang)">3. Sumatera Selatan (Ibu Kota Palembang)</h4>
+                    <p data-id="Tradisi sedekah rame, arsitektur rumah limas, dan tradisi midang." data-en="Sedekah rame tradition, limas house architecture, and midang tradition.">Tradisi sedekah rame, arsitektur rumah limas, dan tradisi midang.</p>
+                </div>
+                <a onclick="bukaDetail('sumsel')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="4 sumatera barat padang silek tuo tabuik batagak penghulu" data-provinsi="sumbar">
+                <div>
+                    <h4 data-id="4. Sumatera Barat (Ibu Kota Padang)" data-en="4. West Sumatra (Capital: Padang)">4. Sumatera Barat (Ibu Kota Padang)</h4>
+                    <p data-id="Sistem matrilineal, silek tuo, festival tabuik, dan batagak penghulu." data-en="Matrilineal system, silek tuo, tabuik festival, and batagak penghulu.">Sistem matrilineal, silek tuo, festival tabuik, dan batagak penghulu.</p>
+                </div>
+                <a onclick="bukaDetail('sumbar')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="5 bengkulu tabut andun bimbang" data-provinsi="bengkulu">
+                <div>
+                    <h4 data-id="5. Bengkulu (Ibu Kota Bengkulu)" data-en="5. Bengkulu (Capital: Bengkulu)">5. Bengkulu (Ibu Kota Bengkulu)</h4>
+                    <p data-id="Upacara sakral tabut, tari andun, dan tradisi bimbang." data-en="Sacred tabut ceremony, andun dance, and bimbang tradition.">Upacara sakral tabut, tari andun, dan tradisi bimbang.</p>
+                </div>
+                <a onclick="bukaDetail('bengkulu')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="6 riau pekanbaru pacu jalur balimau kasai menumbai" data-provinsi="riau">
+                <div>
+                    <h4 data-id="6. Riau (Ibu Kota Pekanbaru)" data-en="6. Riau (Capital: Pekanbaru)">6. Riau (Ibu Kota Pekanbaru)</h4>
+                    <p data-id="Pacu jalur kuantan, balimau kasai, dan tradisi menumbai." data-en="Kuantan pacu jalur, balimau kasai, and menumbai tradition.">Pacu jalur kuantan, balimau kasai, dan tradisi menumbai.</p>
+                </div>
+                <a onclick="bukaDetail('riau')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="7 kepulauan riau tanjung pinang mandi syafar makyong tepuk tepung tawar" data-provinsi="kepri">
+                <div>
+                    <h4 data-id="7. Kepulauan Riau (Ibu Kota Tanjung Pinang)" data-en="7. Riau Islands (Capital: Tanjung Pinang)">7. Kepulauan Riau (Ibu Kota Tanjung Pinang)</h4>
+                    <p data-id="Mandi syafar, teater makyong, dan adat tepuk tepung tawar." data-en="Mandi syafar, makyong theater, and tepuk tepung tawar custom.">Mandi syafar, teater makyong, dan adat tepuk tepung tawar.</p>
+                </div>
+                <a onclick="bukaDetail('kepri')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="8 jambi kenduri sko orang rimba besale" data-provinsi="jambi">
+                <div>
+                    <h4 data-id="8. Jambi (Ibu Kota Jambi)" data-en="8. Jambi (Capital: Jambi)">8. Jambi (Ibu Kota Jambi)</h4>
+                    <p data-id="Kenduri sko, kearifan orang rimba, dan ritual pengobatan besale." data-en="Kenduri sko, Orang Rimba wisdom, and besale healing ritual.">Kenduri sko, kearifan orang rimba, dan ritual pengobatan besale.</p>
+                </div>
+                <a onclick="bukaDetail('jambi')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="9 lampung bandar lampung nyubuk majau kain tapis cangget" data-provinsi="lampung">
+                <div>
+                    <h4 data-id="9. Lampung (Ibu Kota Bandar Lampung)" data-en="9. Lampung (Capital: Bandar Lampung)">9. Lampung (Ibu Kota Bandar Lampung)</h4>
+                    <p data-id="Nyubuk majau, kain tapis emas, dan tari adat cangget." data-en="Nyubuk majau, golden tapis cloth, and cangget traditional dance.">Nyubuk majau, kain tapis emas, dan tari adat cangget.</p>
+                </div>
+                <a onclick="bukaDetail('lampung')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="10 bangka belitung pangkal pinang buang kampong perang ketupat nganggung" data-provinsi="babel">
+                <div>
+                    <h4 data-id="10. Bangka Belitung (Ibu Kota Pangkal Pinang)" data-en="10. Bangka Belitung (Capital: Pangkal Pinang)">10. Bangka Belitung (Ibu Kota Pangkal Pinang)</h4>
+                    <p data-id="Buang kampong, perang ketupat, dan tradisi nganggung." data-en="Buang kampong, ketupat war, and nganggung tradition.">Buang kampong, perang ketupat, dan tradisi nganggung.</p>
+                </div>
+                <a onclick="bukaDetail('babel')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="11 kalimantan barat pontianak gawai dayak robo-robo naik dango" data-provinsi="kalbar">
+                <div>
+                    <h4 data-id="11. Kalimantan Barat (Ibu Kota Pontianak)" data-en="11. West Kalimantan (Capital: Pontianak)">11. Kalimantan Barat (Ibu Kota Pontianak)</h4>
+                    <p data-id="Gawai dayak, tradisi laut robo-robo, dan ritual naik dango." data-en="Gawai dayak, robo-robo sea tradition, and naik dango ritual.">Gawai dayak, tradisi laut robo-robo, dan ritual naik dango.</p>
+                </div>
+                <a onclick="bukaDetail('kalbar')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="12 kalimantan timur samarinda erau belian hudoq" data-provinsi="kaltim">
+                <div>
+                    <h4 data-id="12. Kalimantan Timur (Ibu Kota Samarinda)" data-en="12. East Kalimantan (Capital: Samarinda)">12. Kalimantan Timur (Ibu Kota Samarinda)</h4>
+                    <p data-id="Upacara erau kutai, ritual belian, dan tari hudoq." data-en="Kutai erau ceremony, belian ritual, and hudoq dance.">Upacara erau kutai, ritual belian, dan tari hudoq.</p>
+                </div>
+                <a onclick="bukaDetail('kaltim')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="13 kalimantan selatan banjarbaru pasar apung mappanretasi baayun maulid" data-provinsi="kalsel">
+                <div>
+                    <h4 data-id="13. Kalimantan Selatan (Ibu Kota Banjarbaru)" data-en="13. South Kalimantan (Capital: Banjarbaru)">13. Kalimantan Selatan (Ibu Kota Banjarbaru)</h4>
+                    <p data-id="Pasar apung, pesta laut mappanretasi, dan baayun maulid." data-en="Floating market, mappanretasi sea festival, and baayun maulid.">Pasar apung, pesta laut mappanretasi, dan baayun maulid.</p>
+                </div>
+                <a onclick="bukaDetail('kalsel')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="14 kalimantan tengah palangkaraya tiwah karungut manyahu" data-provinsi="kalteng">
+                <div>
+                    <h4 data-id="14. Kalimantan Tengah (Ibu Kota Palangkaraya)" data-en="14. Central Kalimantan (Capital: Palangkaraya)">14. Kalimantan Tengah (Ibu Kota Palangkaraya)</h4>
+                    <p data-id="Upacara tiwah, sastra lisan karungut, dan ritual manyahu." data-en="Tiwah ceremony, karungut oral literature, and manyahu ritual.">Upacara tiwah, sastra lisan karungut, dan ritual manyahu.</p>
+                </div>
+                <a onclick="bukaDetail('kalteng')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="15 kalimantan utara tanjung selor irau bulungan jepen birau" data-provinsi="kaltara">
+                <div>
+                    <h4 data-id="15. Kalimantan Utara (Ibu Kota Tanjung Selor)" data-en="15. North Kalimantan (Capital: Tanjung Selor)">15. Kalimantan Utara (Ibu Kota Tanjung Selor)</h4>
+                    <p data-id="Festival irau bulungan, tari jepen, dan tradisi birau." data-en="Irau bulungan festival, jepen dance, and birau tradition.">Festival irau bulungan, tari jepen, dan tradisi birau.</p>
+                </div>
+                <a onclick="bukaDetail('kaltara')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="16 banten serang debus baduy seren taun" data-provinsi="banten">
+                <div>
+                    <h4 data-id="16. Banten (Ibu Kota Serang)" data-en="16. Banten (Capital: Serang)">16. Banten (Ibu Kota Serang)</h4>
+                    <p data-id="Seni debus, kearifan suku baduy, dan seren taun." data-en="Debus martial art, Baduy tribe wisdom, and seren taun.">Seni debus, kearifan suku baduy, dan seren taun.</p>
+                </div>
+                <a onclick="bukaDetail('banten')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="17 dki jakarta jakarta palang pintu ondel-ondel nyorog" data-provinsi="jakarta">
+                <div>
+                    <h4 data-id="17. DKI Jakarta (Ibu Kota Jakarta)" data-en="17. DKI Jakarta (Capital: Jakarta)">17. DKI Jakarta (Ibu Kota Jakarta)</h4>
+                    <p data-id="Palang pintu betawi, ondel-ondel, dan tradisi nyorog." data-en="Betawi palang pintu, ondel-ondel, and nyorog tradition.">Palang pintu betawi, ondel-ondel, dan tradisi nyorog.</p>
+                </div>
+                <a onclick="bukaDetail('jakarta')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="18 jawa barat bandung angklung kujang seren taun" data-provinsi="jawa-barat">
+                <div>
+                    <h4 data-id="18. Jawa Barat (Ibu Kota Bandung)" data-en="18. West Java (Capital: Bandung)">18. Jawa Barat (Ibu Kota Bandung)</h4>
+                    <p data-id="Kesenian angklung, pusaka kujang, dan seren taun cigugur." data-en="Angklung music, kujang heirloom, and cigugur seren taun.">Kesenian angklung, pusaka kujang, dan seren taun cigugur.</p>
+                </div>
+                <a onclick="bukaDetail('jawa-barat')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="19 jawa tengah semarang batik keraton grebeg tedak siten" data-provinsi="jawa-tengah">
+                <div>
+                    <h4 data-id="19. Jawa Tengah (Ibu Kota Semarang)" data-en="19. Central Java (Capital: Semarang)">19. Jawa Tengah (Ibu Kota Semarang)</h4>
+                    <p data-id="Batik klasik keraton, tradisi grebeg, dan tedak siten." data-en="Royal classical batik, grebeg tradition, and tedak siten.">Batik klasik keraton, tradisi grebeg, dan tedak siten.</p>
+                </div>
+                <a onclick="bukaDetail('jawa-tengah')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="20 daerah istimewa yogyakarta yogyakarta jogja wayang orang sekaten labuhan" data-provinsi="di-yogyakarta">
+                <div>
+                    <h4 data-id="20. Daerah Istimewa Yogyakarta (Ibu Kota Yogyakarta)" data-en="20. Special Region of Yogyakarta (Capital: Yogyakarta)">20. Daerah Istimewa Yogyakarta (Ibu Kota Yogyakarta)</h4>
+                    <p data-id="Wayang orang & tari klasik, sekaten, dan upacara labuhan." data-en="Wayang orang & classical dance, sekaten, and labuhan ceremony.">Wayang orang &amp; tari klasik, sekaten, dan upacara labuhan.</p>
+                </div>
+                <a onclick="bukaDetail('di-yogyakarta')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="21 jawa timur surabaya reog ponorogo karapan sapi kasada" data-provinsi="jawa-timur">
+                <div>
+                    <h4 data-id="21. Jawa Timur (Ibu Kota Surabaya)" data-en="21. East Java (Capital: Surabaya)">21. Jawa Timur (Ibu Kota Surabaya)</h4>
+                    <p data-id="Reog ponorogo, karapan sapi madura, dan yadnya kasada tengger." data-en="Reog ponorogo, Madura bull racing, and Tengger yadnya kasada.">Reog ponorogo, karapan sapi madura, dan yadnya kasada tengger.</p>
+                </div>
+                <a onclick="bukaDetail('jawa-timur')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="22 bali denpasar barong kecak ngaben melasti" data-provinsi="bali">
+                <div>
+                    <h4 data-id="22. Bali (Ibu Kota Denpasar)" data-en="22. Bali (Capital: Denpasar)">22. Bali (Ibu Kota Denpasar)</h4>
+                    <p data-id="Tari barong & kecak, upacara ngaben, dan ritual melasti." data-en="Barong & kecak dance, ngaben cremation, and melasti ritual.">Tari barong &amp; kecak, upacara ngaben, dan ritual melasti.</p>
+                </div>
+                <a onclick="bukaDetail('bali')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="23 nusa tenggara timur kupang sasando tenun ikat pasola" data-provinsi="nusa-tenggara-timur">
+                <div>
+                    <h4 data-id="23. Nusa Tenggara Timur (Ibu Kota Kupang)" data-en="23. East Nusa Tenggara (Capital: Kupang)">23. Nusa Tenggara Timur (Ibu Kota Kupang)</h4>
+                    <p data-id="Alat musik sasando, tenun ikat, dan tradisi pasola sumba." data-en="Sasando instrument, ikat weaving, and Sumba pasola tradition.">Alat musik sasando, tenun ikat, dan tradisi pasola sumba.</p>
+                </div>
+                <a onclick="bukaDetail('nusa-tenggara-timur')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="24 nusa tenggara barat mataram sade peresean bau nyale" data-provinsi="nusa-tenggara-barat">
+                <div>
+                    <h4 data-id="24. Nusa Tenggara Barat (Ibu Kota Mataram)" data-en="24. West Nusa Tenggara (Capital: Mataram)">24. Nusa Tenggara Barat (Ibu Kota Mataram)</h4>
+                    <p data-id="Kampung adat sade, peresean, dan tradisi bau nyale." data-en="Sade traditional village, peresean, and bau nyale tradition.">Kampung adat sade, peresean, dan tradisi bau nyale.</p>
+                </div>
+                <a onclick="bukaDetail('nusa-tenggara-barat')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="25 gorontalo karawo momoango tumbilotohe" data-provinsi="gorontalo">
+                <div>
+                    <h4 data-id="25. Gorontalo (Ibu Kota Gorontalo)" data-en="25. Gorontalo (Capital: Gorontalo)">25. Gorontalo (Ibu Kota Gorontalo)</h4>
+                    <p data-id="Sulaman karawo, upacara momoango, dan festival tumbilotohe." data-en="Karawo embroidery, momoango ceremony, and tumbilotohe festival.">Sulaman karawo, upacara momoango, dan festival tumbilotohe.</p>
+                </div>
+                <a onclick="bukaDetail('gorontalo')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="26 sulawesi barat mamuju sandeq tenun mandar sayyang pattuqdu" data-provinsi="sulawesi-barat">
+                <div>
+                    <h4 data-id="26. Sulawesi Barat (Ibu Kota Mamuju)" data-en="26. West Sulawesi (Capital: Mamuju)">26. Sulawesi Barat (Ibu Kota Mamuju)</h4>
+                    <p data-id="Perahu sandeq, tenun sutra mandar, dan tradisi sayyang pattuqdu." data-en="Sandeq sailboat, Mandar silk weaving, and sayyang pattuqdu tradition.">Perahu sandeq, tenun sutra mandar, dan tradisi sayyang pattuqdu.</p>
+                </div>
+                <a onclick="bukaDetail('sulawesi-barat')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="27 sulawesi tengah palu megalitikum lembah bada balia padungku" data-provinsi="sulawesi-tengah">
+                <div>
+                    <h4 data-id="27. Sulawesi Tengah (Ibu Kota Palu)" data-en="27. Central Sulawesi (Capital: Palu)">27. Sulawesi Tengah (Ibu Kota Palu)</h4>
+                    <p data-id="Arca megalitikum lembah bada, ritual balia, dan pesta padungku." data-en="Bada Valley megalithic statues, balia ritual, and padungku festival.">Arca megalitikum lembah bada, ritual balia, dan pesta padungku.</p>
+                </div>
+                <a onclick="bukaDetail('sulawesi-tengah')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="28 sulawesi utara manado kabasaran waruga maengket" data-provinsi="sulawesi-utara">
+                <div>
+                    <h4 data-id="28. Sulawesi Utara (Ibu Kota Manado)" data-en="28. North Sulawesi (Capital: Manado)">28. Sulawesi Utara (Ibu Kota Manado)</h4>
+                    <p data-id="Tari kabasaran, kubur batu waruga, dan tari maengket." data-en="Kabasaran dance, waruga stone tombs, and maengket dance.">Tari kabasaran, kubur batu waruga, dan tari maengket.</p>
+                </div>
+                <a onclick="bukaDetail('sulawesi-utara')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="29 sulawesi tenggara kendari benteng buton lariangi pekande-kandea" data-provinsi="sulawesi-tenggara">
+                <div>
+                    <h4 data-id="29. Sulawesi Tenggara (Ibu Kota Kendari)" data-en="29. Southeast Sulawesi (Capital: Kendari)">29. Sulawesi Tenggara (Ibu Kota Kendari)</h4>
+                    <p data-id="Benteng keraton buton, tari lariangi, dan tradisi pekande-kandea." data-en="Buton palace fortress, lariangi dance, and pekande-kandea tradition.">Benteng keraton buton, tari lariangi, dan tradisi pekande-kandea.</p>
+                </div>
+                <a onclick="bukaDetail('sulawesi-tenggara')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="30 sulawesi selatan makassar phinisi rambu solo mappalili" data-provinsi="sulawesi-selatan">
+                <div>
+                    <h4 data-id="30. Sulawesi Selatan (Ibu Kota Makassar)" data-en="30. South Sulawesi (Capital: Makassar)">30. Sulawesi Selatan (Ibu Kota Makassar)</h4>
+                    <p data-id="Kapal phinisi, upacara rambu solo, dan tradisi mappalili." data-en="Phinisi ships, rambu solo ceremony, and mappalili tradition.">Kapal phinisi, upacara rambu solo, dan tradisi mappalili.</p>
+                </div>
+                <a onclick="bukaDetail('sulawesi-selatan')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="31 maluku utara sofifi ternate tidore kololi kie kabata" data-provinsi="maluku-utara">
+                <div>
+                    <h4 data-id="31. Maluku Utara (Ibu Kota Sofifi)" data-en="31. North Maluku (Capital: Sofifi)">31. Maluku Utara (Ibu Kota Sofifi)</h4>
+                    <p data-id="Istana kesultanan ternate, tradisi kololi kie, dan tari kabata." data-en="Ternate sultanate palace, kololi kie tradition, and kabata dance.">Istana kesultanan ternate, tradisi kololi kie, dan tari kabata.</p>
+                </div>
+                <a onclick="bukaDetail('maluku-utara')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="32 maluku ambon pela gandong musik tifa pukul sapu" data-provinsi="maluku">
+                <div>
+                    <h4 data-id="32. Maluku (Ibu Kota Ambon)" data-en="32. Maluku (Capital: Ambon)">32. Maluku (Ibu Kota Ambon)</h4>
+                    <p data-id="Ikatan pela gandong, musik tifa, dan tradisi pukul sapu lidi." data-en="Pela gandong bond, tifa music, and pukul sapu lidi tradition.">Ikatan pela gandong, musik tifa, dan tradisi pukul sapu lidi.</p>
+                </div>
+                <a onclick="bukaDetail('maluku')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="33 papua barat manokwari sasi laut ukiran kayu mod aki aksa" data-provinsi="papua-barat">
+                <div>
+                    <h4 data-id="33. Papua Barat (Ibu Kota Manokwari)" data-en="33. West Papua (Capital: Manokwari)">33. Papua Barat (Ibu Kota Manokwari)</h4>
+                    <p data-id="Tradisi sasi laut, ukiran kayu, dan tarian mod aki aksa." data-en="Marine sasi tradition, wood carving, and mod aki aksa dance.">Tradisi sasi laut, ukiran kayu, dan tarian mod aki aksa.</p>
+                </div>
+                <a onclick="bukaDetail('papua-barat')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="34 papua jayapura danau sentani tifa yospan" data-provinsi="papua">
+                <div>
+                    <h4 data-id="34. Papua (Ibu Kota Jayapura)" data-en="34. Papua (Capital: Jayapura)">34. Papua (Ibu Kota Jayapura)</h4>
+                    <p data-id="Festival danau sentani, alat musik tifa, dan tari yospan." data-en="Lake Sentani festival, tifa percussion, and yospan dance.">Festival danau sentani, alat musik tifa, dan tari yospan.</p>
+                </div>
+                <a onclick="bukaDetail('papua')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="35 papua tengah nabire rumah kaki seribu bakar batu nokens" data-provinsi="papua-tengah">
+                <div>
+                    <h4 data-id="35. Papua Tengah (Ibu Kota Nabire)" data-en="35. Central Papua (Capital: Nabire)">35. Papua Tengah (Ibu Kota Nabire)</h4>
+                    <p data-id="Rumah kaki seribu, upacara bakar batu, dan anyaman noken." data-en="Thousand-legged house, stone-burning feast, and noken weaving.">Rumah kaki seribu, upacara bakar batu, dan anyaman noken.</p>
+                </div>
+                <a onclick="bukaDetail('papua-tengah')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="36 papua pegunungan wamena baliem noken koteka purakita" data-provinsi="papua-pegunungan">
+                <div>
+                    <h4 data-id="36. Papua Pegunungan (Ibu Kota Wamena)" data-en="36. Highland Papua (Capital: Wamena)">36. Papua Pegunungan (Ibu Kota Wamena)</h4>
+                    <p data-id="Festival lembah baliem, noken & koteka, serta tradisi purakita." data-en="Baliem Valley festival, noken & koteka, and purakita tradition.">Festival lembah baliem, noken &amp; koteka, serta tradisi purakita.</p>
+                </div>
+                <a onclick="bukaDetail('papua-pegunungan')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="37 papua selatan merauke patung bis asmat perahu lesung gatsi" data-provinsi="papua-selatan">
+                <div>
+                    <h4 data-id="37. Papua Selatan (Ibu Kota Merauke)" data-en="37. South Papua (Capital: Merauke)">37. Papua Selatan (Ibu Kota Merauke)</h4>
+                    <p data-id="Patung bis asmat, perahu lesung rawa, dan tari gatsi." data-en="Asmat bis poles, swamp dugout canoes, and gatsi dance.">Patung bis asmat, perahu lesung rawa, dan tari gatsi.</p>
+                </div>
+                <a onclick="bukaDetail('papua-selatan')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+            <div class="result-card" data-keywords="38 papua barat daya sorong sasi raja ampat tari pesisir wor" data-provinsi="papua-barat-daya">
+                <div>
+                    <h4 data-id="38. Papua Barat Daya (Ibu Kota Sorong)" data-en="38. Southwest Papua (Capital: Sorong)">38. Papua Barat Daya (Ibu Kota Sorong)</h4>
+                    <p data-id="Sasi laut raja ampat, tari pesisir, dan tradisi wor." data-en="Raja Ampat marine sasi, coastal dance, and wor tradition.">Sasi laut raja ampat, tari pesisir, dan tradisi wor.</p>
+                </div>
+                <a onclick="bukaDetail('papua-barat-daya')" style="color: var(--accent); font-weight: bold; cursor: pointer;" data-id="Lihat Detail →" data-en="View Details →">Lihat Detail &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalDetail" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="btn-tutup" onclick="tutupDetail()">&times;</button>
+            <h2 id="modalJudul">Judul Provinsi</h2>
+            <div id="modalIsiTeks" class="modal-body-scroll"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Nusalingo.</p>
+    </footer>
+
+    <script>
+        let currentLang = localStorage.getItem('nusalingo_lang') || 'ID';
+        let currentFontSize = parseInt(localStorage.getItem('nusalingo_fontSize')) || 16;
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const nextTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('nusalingo_theme', nextTheme);
+        }
+
+        function changeFontSize(action) {
+            if (action === 'increase' && currentFontSize < 20) {
+                currentFontSize += 1;
+            } else if (action === 'decrease' && currentFontSize > 13) {
+                currentFontSize -= 1;
+            }
+            document.documentElement.style.fontSize = currentFontSize + 'px';
+            localStorage.setItem('nusalingo_fontSize', currentFontSize);
+        }
+        
+        function buatBlokAdat(judul, gambar, fallbackImg, deskripsi) {
+            const captionText = currentLang === 'EN' ? '🖼️ Traditional Cultural Visual' : '🖼️ Ilustrasi Visual Adat';
+            return `
+                <div class="tradisi-box">
+                    <h4>${judul}</h4>
+                    <div class="tradisi-media">
+                        <div>
+                            <img src="${gambar}" alt="${judul}" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                            <div class="media-caption">${captionText}</div>
+                        </div>
+                    </div>
+                    <p>${deskripsi}</p>
+                </div>
+            `;
+        }
+
+        const dataBudayaNusantara = {
+            "aceh": {
+                judulID: "1. Nanggroe Aceh Darussalam: Tradisi Unik & Misteri Kuno Tersembunyi",
+                judulEN: "1. Nanggroe Aceh Darussalam: Unique Traditions & Hidden Ancient Mysteries",
+                pengantarID: "Di balik syariat Islam dan kulinernya yang populer, Aceh menyimpan kekayaan tradisi kuno, hukum adat mandiri, serta ritual leluhur yang sangat jarang diketahui publik luas:",
+                pengantarEN: "Beyond its Islamic law and popular cuisine, Aceh preserves rich ancient traditions, autonomous customary laws, and ancestral rituals rarely known to the wider public:",
+                fallbackImg: "aceh.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Seni Debat Teologis Berirama "Meurukon"',
+                        judulEN: '1. Rhythmic Theological Debate Art "Meurukon"',
+                        img: 'meurukon.jpg',
+                        descID: 'Meurukon adalah tradisi sastra lisan kuno berbentuk dialog tanya jawab bertembang tembang Islam yang dilantunkan bersahutan oleh dua kelompok santri. Tradisi ini dilakukan tanpa alat musik untuk menguji wawasan keagamaan secara mendalam di hadapan masyarakat.',
+                        descEN: 'Meurukon is an ancient oral literary tradition taking the form of a rhythmic question-and-answer dialogue of Islamic chants sung alternately by two groups of Islamic students. Performed without musical instruments, it deeply tests religious insight before the community.'
+                    },
+                    {
+                        judulID: '2. Hukum Adat Laot dan Panglima Laot',
+                        judulEN: '2. Laot Customary Law and Panglima Laot',
+                        img: 'Hukum Adat Laot dan Panglima Laot.jpg',
+                        descID: 'Sistem hukum adat maritim mandiri yang dipimpin oleh seorang Panglima Laot. Tokoh ini memiliki wewenang penuh untuk mengatur jadwal melaut, menyelesaikan sengketa antar nelayan di tengah laut, serta menjaga kelestarian ekosistem pesisir.',
+                        descEN: 'An autonomous maritime customary law system led by a Panglima Laot (Sea Commander). This figure holds full authority to regulate fishing schedules, resolve disputes among fishermen at sea, and preserve coastal ecosystems.'
+                    },
+                    {
+                        judulID: '3. Ritual Agraris Sakral "Khanduri Blang"',
+                        judulEN: '3. Sacred Agrarian Ritual "Khanduri Blang"',
+                        img: 'khanduri blang.jpg',
+                        descID: 'Upacara adat sebelum musim turun ke sawah dimulai. Petani bersama pemuka adat berkumpul di tengah sawah untuk memanjatkan doa bersama, menyembelih hewan kurban, dan memohon berkah agar tanaman padi terhindar dari hama.',
+                        descEN: 'A customary ceremony held before the rice-planting season begins. Farmers and traditional elders gather in the middle of the paddy fields to pray together, sacrifice livestock, and ask for blessings so crops are spared from pests.'
+                    },
+                    {
+                        judulID: '4. Filosofi Kuali Besar "Kuah Beulangong"',
+                        judulEN: '4. The Giant Cauldron Philosophy "Kuah Beulangong"',
+                        img: 'kuah beulangong.jpg',
+                        descID: 'Tradisi memasak gulai daging sapi atau kambing khas Aceh menggunakan nangka muda dan kelapa gongseng di dalam kuali raksasa secara gotong royong, yang melambangkan semangat kebersamaan dan kesetaraan sosial.',
+                        descEN: 'The communal tradition of cooking Acehnese beef or goat curry with young jackfruit and roasted coconut in a giant cauldron, symbolizing togetherness and social equality.'
+                    }
+                ]
+            },
+            "sumut": {
+                judulID: "2. Sumatera Utara: Sisi Lain Tradisi Batak & Nias",
+                judulEN: "2. North Sumatra: Another Side of Batak & Nias Traditions",
+                pengantarID: "Sumatera Utara menyimpan ritual sakral megalitikum, ujian kedewasaan kuno, serta warisan tekstil adat:",
+                pengantarEN: "North Sumatra preserves sacred megalithic rituals, ancient coming-of-age tests, and traditional textile heritage:",
+                fallbackImg: "Sumatera utara.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tradisi Pemakaman "Mangokal Holi"',
+                        judulEN: '1. Ancestral Reburial Tradition "Mangokal Holi"',
+                        img: 'mangokal holi.jpg',
+                        descID: 'Tulang belulang leluhur marga Batak digali kembali dari kuburan lama setelah bertahun-tahun, dibersihkan dengan ritual khusus, lalu dipindahkan ke dalam bangunan tugu peristirahatan akhir yang megah.',
+                        descEN: 'The bones of Batak clan ancestors are exhumed from old graves after many years, cleaned in a special ritual, and transferred into a grand memorial monument (tugu).'
+                    },
+                    {
+                        judulID: '2. Lompat Batu Nias "Fahombo"',
+                        judulEN: '2. Nias Stone Jumping "Fahombo"',
+                        img: 'fahombo.jpg',
+                        descID: 'Ujian kedewasaan militer ekstrem bagi pemuda Nias dengan cara berlari kencang dan melompati dinding batu setinggi lebih dari 2 meter tanpa menyentuh permukaan batu sama sekali.',
+                        descEN: 'An extreme coming-of-age and warrior test for Nias youths, requiring them to sprint and leap over a stone wall over 2 meters high without touching its surface.'
+                    },
+                    {
+                        judulID: '3. Ritual Penyembuhan "Eras-Eras"',
+                        judulEN: '3. Traditional Healing Ritual "Eras-Eras"',
+                        img: 'eras eras.jpg',
+                        descID: 'Upacara penyembuhan tradisional suku Karo yang melibatkan dukun adat, topeng kayu magis, serta alunan gendang ritual untuk mengusir roh penyebab penyakit.',
+                        descEN: 'A traditional Karo healing ceremony involving a customary healer, magical wooden masks, and ritual drum rhythms to drive away disease-causing spirits.'
+                    },
+                    {
+                        judulID: '4. Pemberian Kain Tenun Adat "Ulos"',
+                        judulEN: '4. Bestowing Traditional Woven Cloth "Ulos"',
+                        img: 'ulos tradisi.jpg',
+                        descID: 'Kain tenun sakral Batak yang diberikan dalam berbagai upacara adat seperti pernikahan, kelahiran, hingga kematian sebagai simbol kehangatan, kasih sayang, dan doa restu.',
+                        descEN: 'A sacred Batak woven textile bestowed during ceremonies such as weddings, births, and funerals as a symbol of warmth, affection, and blessings.'
+                    }
+                ]
+            },
+            "sumsel": {
+                judulID: "3. Sumatera Selatan: Tradisi & Kearifan Kuno Tanah Sriwijaya",
+                judulEN: "3. South Sumatra: Traditions & Ancient Wisdom of Sriwijaya",
+                pengantarID: "Menyimpan warisan budaya sungai, upacara adat perkawinan, dan ritual agraris komunal:",
+                pengantarEN: "Preserving river cultural heritage, traditional wedding ceremonies, and communal agrarian rituals:",
+                fallbackImg: "Sumatera selatan.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Ritual Agraris "Sedekah Rame"',
+                        judulEN: '1. Agrarian Ritual "Sedekah Rame"',
+                        img: 'sedekah rame1.jpg',
+                        descID: 'Upacara adat turun-temurun yang dilakukan warga desa sebagai wujud rasa syukur atas keberhasilan panen padi sekaligus memohon perlindungan desa dari pagebluk dan bencana.',
+                        descEN: 'A hereditary village ceremony expressing gratitude for a successful rice harvest while praying for protection from plagues and disasters.'
+                    },
+                    {
+                        judulID: '2. Arsitektur Rumah Panggung Limas',
+                        judulEN: '2. Limas Stilt House Architecture',
+                        img: 'panggung limas.jpg',
+                        descID: 'Rumah tradisional berstruktur panggung tinggi yang dirancang khusus menyesuaikan pasang surut air sungai Musi, lengkap dengan pembagian tingkat ruangan berdasarkan status sosial.',
+                        descEN: 'A high stilt traditional house specifically engineered to adapt to the tides of the Musi River, featuring tiered floor levels reflecting social status.'
+                    },
+                    {
+                        judulID: '3. Tradisi Adat "Midang" Ogan Komering',
+                        judulEN: '3. Ogan Komering Customary Parade "Midang"',
+                        img: 'midang.jpg',
+                        descID: 'Prosesi arak-arakan pengantin wanita dengan busana adat megah dan perhiasan emas yang diiringi tabuhan musik tradisional untuk memperkenalkan mempelai kepada masyarakat.',
+                        descEN: 'A bridal procession dressed in magnificent traditional attire and gold jewelry accompanied by traditional music to introduce the bride to the community.'
+                    }
+                ]
+            },
+            "sumbar": {
+                judulID: "4. Sumatera Barat: Sistem Matrilineal & Ilmu Kuno Minangkabau",
+                judulEN: "4. West Sumatra: Matrilineal System & Ancient Minangkabau Arts",
+                pengantarID: "Memiliki sistem sosial matrilineal tertua, ilmu bela diri rahasia, serta pengukuhan kepemimpinan adat:",
+                pengantarEN: "Featuring the oldest matrilineal social system, secret martial arts, and customary leadership inauguration:",
+                fallbackImg: "sumbar.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Silek Tuo (Silat Tradisional)',
+                        judulEN: '1. Silek Tuo (Ancient Traditional Martial Art)',
+                        img: 'silek tuo.jpg',
+                        descID: 'Ilmu bela diri spiritual Minangkabau yang dipelajari di surau pada malam hari, memadukan kelenturan fisik dengan pengamatan gerak alam seperti harimau dan angin.',
+                        descEN: 'A spiritual Minangkabau martial art studied at the surau at night, blending physical agility with observations of natural movements like the tiger and the wind.'
+                    },
+                    {
+                        judulID: '2. Festival Tabuik Pariaman',
+                        judulEN: '2. Tabuik Pariaman Festival',
+                        img: 'tabuik pariaman.jpg',
+                        descID: 'Perayaan kolosal tahunan untuk mengenang kepahlawanan cucu Nabi Muhammad dengan mengarak replika keranda megah berhiasan sayap menuju pantai.',
+                        descEN: 'An annual colossal celebration commemorating the heroism of Prophet Muhammad’s grandson by parading ornate winged bier replicas toward the beach.'
+                    },
+                    {
+                        judulID: '3. Upacara "Batagak Penghulu"',
+                        judulEN: '3. "Batagak Penghulu" Inauguration Ceremony',
+                        img: 'batagak penghulu.jpg',
+                        descID: 'Prosesi adat sakral pengangkatan kepala kaum atau datuk baru dalam suatu nagari yang dilengkapi petatah-petitih adat dan musyawarah anak kemenakan.',
+                        descEN: 'A sacred customary procession appointing a new clan leader (datuk) in a nagari, accompanied by traditional proverbs and extended family deliberation.'
+                    }
+                ]
+            },
+            "bengkulu": {
+                judulID: "5. Bengkulu: Misteri Tabut, Ritual Pesisir & Sejarah",
+                judulEN: "5. Bengkulu: Tabut Mysteries, Coastal Rituals & History",
+                pengantarID: "Perpaduan sejarah kolonial, budaya Islam pesisir, dan tradisi pergaulan adat:",
+                pengantarEN: "A blend of colonial history, coastal Islamic culture, and traditional social customs:",
+                fallbackImg: "bengkulu.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Upacara Sakral Tabut',
+                        judulEN: '1. Sacred Tabut Ceremony',
+                        img: 'tabut.jpg',
+                        descID: 'Prosesi keagamaan dan budaya selama 10 hari berturut-turut di bulan Muharam, dimulai dari pengambilan tanah, pembuatan bangunan tabut, hingga puncaknya dilarutkan ke laut.',
+                        descEN: 'A 10-day religious and cultural procession in the month of Muharram, starting from soil collection and building the tabut tower to parading and casting it into the sea.'
+                    },
+                    {
+                        judulID: '2. Tari Tradisional Andun',
+                        judulEN: '2. Traditional Andun Dance',
+                        img: 'andun.jpg',
+                        descID: 'Tari pergaulan tradisional yang ditarikan oleh pemuda dan pemudi secara berpasangan dalam suasana riang gembira saat perayaan pesta panen padi.',
+                        descEN: 'A traditional social dance performed in pairs by young men and women in a joyful atmosphere during rice harvest celebrations.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Bimbang" Adat Bengkulu',
+                        judulEN: '3. Bengkulu Customary Feast "Bimbang"',
+                        img: 'bimbang.jpg',
+                        descID: 'Rangkaian upacara adat pernikahan dan syukuran masyarakat Bengkulu yang diiringi musik kulintang, pantun berbalas, serta jamuan makan bersama.',
+                        descEN: 'A series of traditional wedding and thanksgiving ceremonies in Bengkulu accompanied by kulintang music, poetic exchanges, and communal feasts.'
+                    }
+                ]
+            },
+            "riau": {
+                judulID: "6. Riau: Kearifan Sungai, Pacu Jalur & Budaya Melayu Kuno",
+                judulEN: "6. Riau: River Wisdom, Pacu Jalur & Ancient Malay Culture",
+                pengantarID: "Pusat kebudayaan Melayu dengan tradisi sungai, pembersihan diri, dan pengambilan madu hutan:",
+                pengantarEN: "A center of Malay culture with river traditions, purification rituals, and forest honey harvesting:",
+                fallbackImg: "riau.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Festival Pacu Jalur Kuantan',
+                        judulEN: '1. Kuantan Pacu Jalur Boat Race Festival',
+                        img: 'pacu jalur.jpg',
+                        descID: 'Lomba dayung perahu panjang kayu berukuran raksasa di Sungai Kuantan yang melibatkan puluhan pendayung terlatih serta sorak-sorai ribuan penonton di sepanjang tepian sungai.',
+                        descEN: 'A giant wooden longboat rowing race on the Kuantan River involving dozens of skilled rowers and cheered on by thousands of spectators along the riverbanks.'
+                    },
+                    {
+                        judulID: '2. Tradisi Balimau Kasai',
+                        judulEN: '2. Balimau Kasai Purification Tradition',
+                        img: 'balimau kasai.jpg',
+                        descID: 'Ritual mandi suci menggunakan air perasan jeruk limau dan wewangian ramuan tradisional kasai di sungai secara massal untuk menyucikan diri menyambut bulan suci Ramadan.',
+                        descEN: 'A communal ritual bath in the river using lime juice and fragrant kasai herbal concoctions to purify oneself ahead of the holy month of Ramadan.'
+                    },
+                    {
+                        judulID: '3. Ritual "Menumbai" (Mengambil Madu Sialang)',
+                        judulEN: '3. "Menumbai" Ritual (Sialang Forest Honey Harvesting)',
+                        img: 'menumbai.jpg',
+                        descID: 'Tradisi memanjat pohon sialang tinggi pada malam hari dengan tata cara dan pantangan adat untuk memanen madu hutan secara lestari.',
+                        descEN: 'The tradition of climbing towering sialang trees at night following strict customary rules and taboos to sustainably harvest wild forest honey.'
+                    }
+                ]
+            },
+            "kepri": {
+                judulID: "7. Kepulauan Riau: Tradisi Maritim & Teater Makyong",
+                judulEN: "7. Riau Islands: Maritime Traditions & Makyong Theatre",
+                pengantarID: "Kaya akan warisan kebudayaan maritim kepulauan, seni pentas, dan doa restu adat:",
+                pengantarEN: "Rich in island maritime cultural heritage, performing arts, and customary blessings:",
+                fallbackImg: "kepriau.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tradisi Mandi Syafar',
+                        judulEN: '1. Mandi Syafar Coastal Ritual',
+                        img: 'mandi safar.jpg',
+                        descID: 'Upacara adat mandi bersama di tepi pantai pada Rabu terakhir bulan Syafar yang diiringi pembacaan doa keselamatan dan zikir untuk menolak segala macam bala bencana.',
+                        descEN: 'A communal coastal bathing ceremony on the last Wednesday of the month of Safar accompanied by prayers and chants to ward off misfortune.'
+                    },
+                    {
+                        judulID: '2. Teater Tradisional Makyong',
+                        judulEN: '2. Traditional Makyong Court Theatre',
+                        img: 'makyong.jpg',
+                        descID: 'Seni pertunjukan istana Melayu kuno yang memadukan unsur tarian teatrikal, nyanyian merdu, dialog jenaka, dan musik pengantar magis.',
+                        descEN: 'An ancient Malay royal performing art combining theatrical dance, melodious singing, witty dialogue, and mystical musical accompaniment.'
+                    },
+                    {
+                        judulID: '3. Adat "Tepuk Tepung Tawar"',
+                        judulEN: '3. "Tepuk Tepung Tawar" Blessing Custom',
+                        img: 'tepuk tepung tawar.jpg',
+                        descID: 'Prosesi pemberian restu dan doa keselamatan menggunakan beras kunyit, air mawar, dan dedaunan pada acara pernikahan, khitanan, atau penyambutan tamu kehormatan.',
+                        descEN: 'A blessing procession sprinkling turmeric rice, rosewater, and sacred leaves during weddings, circumcisions, or ceremonies welcoming honored guests.'
+                    }
+                ]
+            },
+            "jambi": {
+                judulID: "8. Jambi: Kenduri Sko, Tradisi Datuk & Orang Rimba",
+                judulEN: "8. Jambi: Kenduri Sko, Datuk Traditions & Orang Rimba",
+                pengantarID: "Menyimpan tradisi pengukuhan adat leluhur, kearifan hutan, dan upacara penyembuhan:",
+                pengantarEN: "Preserving ancestral customary inauguration traditions, forest wisdom, and healing rituals:",
+                fallbackImg: "jambi.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Upacara Kenduri Sko',
+                        judulEN: '1. Kenduri Sko Heirloom Ceremony',
+                        img: 'kenduri sko.jpg',
+                        descID: 'Kenduri adat sakral untuk mengukuhkan gelar datuk atau pemimpin adat, membersihkan pusaka peninggalan leluhur, serta memperkuat aturan hukum adat desa.',
+                        descEN: 'A sacred customary feast to inaugurate traditional leaders (datuk), cleanse ancestral heirlooms, and reinforce village customary law.'
+                    },
+                    {
+                        judulID: '2. Kearifan Hidup Orang Rimba',
+                        judulEN: '2. Forest Wisdom of the Orang Rimba',
+                        img: 'orang rimba.jpg',
+                        descID: 'Sistem kehidupan nomaden dan hukum adat rimba yang melarang penebangan pohon sembarangan serta mewajibkan ritual kelahiran dengan menanam pohon asuh.',
+                        descEN: 'A nomadic way of life and customary forest law prohibiting indiscriminate logging and requiring birth rituals that plant a sacred guardian tree.'
+                    },
+                    {
+                        judulID: '3. Ritual Pengobatan "Besale"',
+                        judulEN: '3. "Besale" Traditional Healing Ritual',
+                        img: 'besale.jpg',
+                        descID: 'Upacara adat Suku Anak Dalam atau masyarakat Melayu Jambi untuk memohon kesembuhan dari penyakit dengan nyanyian mantra, tarian, dan sesajen.',
+                        descEN: 'A customary ceremony of the Anak Dalam tribe and Jambi Malays praying for recovery from illness through chanted mantras, dances, and offerings.'
+                    }
+                ]
+            },
+            "lampung": {
+                judulID: "9. Lampung: Nyubuk Majau & Kain Tapis",
+                judulEN: "9. Lampung: Nyubuk Majau & Golden Tapis Cloth",
+                pengantarID: "Memiliki tradisi tutur, tenun berbenang emas, dan tarian sakral adat:",
+                pengantarEN: "Possessing oral traditions, gold-thread weaving, and sacred customary dances:",
+                fallbackImg: "lampung.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tradisi Nyubuk Majau',
+                        judulEN: '1. Nyubuk Majau Courtship Tradition',
+                        img: 'nyubuk majau.jpg',
+                        descID: 'Tata cara kunjungan santun yang dilakukan pemuda untuk mengenal keluarga gadis pujaan dalam koridor adat yang ketat dan penuh penghormatan.',
+                        descEN: 'A polite courtship visit conducted by a young man to meet his prospective bride’s family under strict, respectful customary etiquette.'
+                    },
+                    {
+                        judulID: '2. Pembuatan Kain Tapis Emas',
+                        judulEN: '2. Crafting Golden Tapis Cloth',
+                        img: 'kain tapis emas.jpg',
+                        descID: 'Seni menenun kain tradisional dengan menyulam benang emas secara manual di atas kain katun gelap untuk menunjukkan status kebangsawanan.',
+                        descEN: 'The traditional art of hand-embroidering gold threads onto dark handwoven cotton fabric to signify noble social status.'
+                    },
+                    {
+                        judulID: '3. Tari Adat "Cangget" Lampung',
+                        judulEN: '3. Lampung Traditional "Cangget" Dance',
+                        img: 'cangget.jpg',
+                        descID: 'Tarian adat sakral yang biasanya dipentaskan pada upacara begawi atau penyambutan penyimbang adat dengan busana lengkap dan sigokh.',
+                        descEN: 'A sacred customary dance performed during begawi ceremonies or when welcoming traditional leaders, featuring full attire and the golden siger crown.'
+                    }
+                ]
+            },
+            "babel": {
+                judulID: "10. Bangka Belitung: Buang Kampong & Perang Ketupat",
+                judulEN: "10. Bangka Belitung: Buang Kampong & Ketupat War",
+                pengantarID: "Kombinasi unik kebudayaan Melayu pesisir, ritual tolak bala, dan jamuan komunal:",
+                pengantarEN: "A unique combination of coastal Malay culture, warding-off rituals, and communal feasts:",
+                fallbackImg: "bangbel.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Ritual Buang Kampong',
+                        judulEN: '1. Buang Kampong Cleansing Ritual',
+                        img: 'buang kampong.jpg',
+                        descID: 'Upacara tolak bala tahunan di desa pesisir dengan cara melarungkan sesaji ke laut demi mengusir roh jahat dan wabah penyakit.',
+                        descEN: 'An annual warding-off ceremony in coastal villages where offerings are floated out to sea to banish evil spirits and disease outbreaks.'
+                    },
+                    {
+                        judulID: '2. Tradisi Perang Ketupat',
+                        judulEN: '2. Ketupat War Tradition',
+                        img: 'perang ketupat.jpg',
+                        descID: 'Tradisi unik lempar ketupat secara massal antar-warga desa sebagai simbol kerukunan, penyucian diri, dan ungkapan syukur kepada sang pencipta.',
+                        descEN: 'A unique mass ketupat-throwing tradition among villagers symbolizing social harmony, purification, and gratitude to the Creator.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Nganggung" (Sepintu Sedulang)',
+                        judulEN: '3. "Nganggung" (Sepintu Sedulang) Communal Feast',
+                        img: 'nganggung.jpg',
+                        descID: 'Tradisi membawa dulang tertutup tudung saji berisi aneka makanan ke balai desa atau masjid untuk disantap bersama sebagai wujud persatuan.',
+                        descEN: 'The tradition of carrying food trays covered with red-and-gold dish covers to the village hall or mosque to dine together as a symbol of unity.'
+                    }
+                ]
+            },
+            "kalbar": {
+                judulID: "11. Kalimantan Barat: Gawai Dayak & Robo-Robo",
+                judulEN: "11. West Kalimantan: Gawai Dayak & Robo-Robo",
+                pengantarID: "Pertemuan harmonis budaya Dayak pedalaman dan Melayu pesisir:",
+                pengantarEN: "A harmonious meeting of inland Dayak and coastal Malay cultures:",
+                fallbackImg: "kalbar1.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Perayaan Gawai Dayak',
+                        judulEN: '1. Gawai Dayak Harvest Celebration',
+                        img: 'gawai dayak.jpg',
+                        descID: 'Pesta syukuran panen raya padi yang dirayakan dengan menabuh gong, menari bersama mengenakan pakaian adat berhias bulu burung enggang, dan minum tuak tradisional.',
+                        descEN: 'A grand rice harvest thanksgiving celebrated by beating gongs, dancing in traditional attire adorned with hornbill feathers, and sharing traditional tuak.'
+                    },
+                    {
+                        judulID: '2. Tradisi Laut Robo-Robo',
+                        judulEN: '2. Robo-Robo Maritime Tradition',
+                        img: 'robo robo.jpg',
+                        descID: 'Upacara maritim di muara sungai untuk memperingati kedatangan ulama penyebar Islam pertama, diisi dengan ziarah air dan doa keselamatan bersama.',
+                        descEN: 'A maritime ceremony at the river estuary commemorating the arrival of early Islamic scholars, featuring water pilgrimages and communal safety prayers.'
+                    },
+                    {
+                        judulID: '3. Ritual Adat "Naik Dango"',
+                        judulEN: '3. "Naik Dango" Granary Thanksgiving Ritual',
+                        img: 'naik dango.jpg',
+                        descID: 'Upacara syukur masyarakat Dayak Kanayatn setelah panen padi dengan memindahkan hasil panen ke lumbung (dango) disertai doa dan kesenian tradisional.',
+                        descEN: 'A thanksgiving ceremony of the Kanayatn Dayak people after the rice harvest, storing newly harvested rice in the granary (dango) with prayers and traditional arts.'
+                    }
+                ]
+            },
+            "kaltim": {
+                judulID: "12. Kalimantan Timur: Erau Kesultanan & Belian",
+                judulEN: "12. East Kalimantan: Sultanate Erau & Belian Rituals",
+                pengantarID: "Pusat kerajaan kuno dengan tradisi mistis keraton dan tarian topeng sakral:",
+                pengantarEN: "An ancient royal center featuring court mysticism and sacred mask dances:",
+                fallbackImg: "kaltim.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Upacara Erau Kesultanan Kutai',
+                        judulEN: '1. Erau Ceremony of the Kutai Sultanate',
+                        img: 'erau.jpg',
+                        descID: 'Pesta adat kesultanan tertua di Indonesia yang dimeriahkan dengan ritual sakral Beluluh, penarikan naga ke sungai, dan tarian sakral di keraton.',
+                        descEN: 'Indonesia’s oldest royal sultanate festival, highlighted by the sacred Beluluh ritual, floating dragon effigies down the river, and court dances.'
+                    },
+                    {
+                        judulID: '2. Ritual Pengobatan Belian',
+                        judulEN: '2. Belian Traditional Healing Ritual',
+                        img: 'belian.jpg',
+                        descID: 'Upacara penyembuhan tradisional suku Dayak yang dipimpin oleh dukun adat dengan melantunkan mantera magis dan prosesi spiritual.',
+                        descEN: 'A traditional Dayak healing ceremony led by a customary shaman chanting sacred mantras and conducting spiritual rites.'
+                    },
+                    {
+                        judulID: '3. Tari Topeng Sakral "Hudoq"',
+                        judulEN: '3. Sacred Mask Dance "Hudoq"',
+                        img: 'hudoq.jpg',
+                        descID: 'Tarian adat suku Dayak Bahau dan Modang mengenakan topeng kayu menyerupai makhluk gaib atau hewan sebagai permohonan kesuburan panen.',
+                        descEN: 'A ritual dance of the Bahau and Modang Dayak tribes wearing wooden masks resembling spirits or animals to pray for fertile harvests.'
+                    }
+                ]
+            },
+            "kalsel": {
+                judulID: "13. Kalimantan Selatan: Pasar Apung & Mappanretasi",
+                judulEN: "13. South Kalimantan: Floating Market & Mappanretasi",
+                pengantarID: "Budaya sungai dan pesisir yang kuat melekat dalam kehidupan masyarakat Banjar:",
+                pengantarEN: "River and coastal culture deeply embedded in Banjar daily life:",
+                fallbackImg: "kalsel1.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Pasar Apung Lok Baintan',
+                        judulEN: '1. Lok Baintan Floating Market',
+                        img: 'Pasar Apung Lok Baintan.jpg',
+                        descID: 'Tradisi perdagangan unik di mana para pedagang wanita mengenakan topi tanggui dan bertransaksi hasil bumi di atas perahu jukung di aliran sungai.',
+                        descEN: 'A unique river trading tradition where female vendors wearing wide tanggui hats barter and sell produce from wooden jukung boats.'
+                    },
+                    {
+                        judulID: '2. Pesta Laut Mappanretasi',
+                        judulEN: '2. Mappanretasi Sea Festival',
+                        img: 'Pesta Laut Mappanretasi.jpg',
+                        descID: 'Ritual syukuran nelayan Bugis Pagatan dengan melarungkan sesaji ke tengah laut sebagai bentuk permohonan keselamatan dan rezeki.',
+                        descEN: 'A thanksgiving ritual of the Bugis Pagatan fishermen offering food out at sea in prayer for safety and abundant catches.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Baayun Maulid"',
+                        judulEN: '3. "Baayun Maulid" Cradle Tradition',
+                        img: 'Baayun Maulid.jpg',
+                        descID: 'Tradisi mengayun anak dalam buaian berhias kain sasirangan dan aneka hasil bumi pada bulan Maulid sebagai ungkapan syukur dan doa keselamatan anak.',
+                        descEN: 'The tradition of rocking children in cradles decorated with sasirangan cloth and harvest produce during the Maulid month in gratitude and prayer for the child’s well-being.'
+                    }
+                ]
+            },
+            "kalteng": {
+                judulID: "14. Kalimantan Tengah: Tiwah & Suku Dayak Ngaju",
+                judulEN: "14. Central Kalimantan: Tiwah & Dayak Ngaju Culture",
+                pengantarID: "Menyimpan ritual kematian paling sakral, sastra lisan, dan upacara syukur di pedalaman Borneo:",
+                pengantarEN: "Preserving the most sacred death rituals, oral literature, and thanksgiving ceremonies in Borneo:",
+                fallbackImg: "kalteng.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Upacara Sakral Tiwah',
+                        judulEN: '1. Sacred Tiwah Final Funeral Ceremony',
+                        img: 'sakral tiwah.jpg',
+                        descID: 'Ritual pengantaran tulang orang yang telah meninggal ke rumah suci (Sandung) agar arwahnya dapat menuju Lewu Tatau (surga) dengan tenang.',
+                        descEN: 'A sacred ritual escorting the bones of the deceased into a holy ossuary (Sandung) so their soul may peacefully reach Lewu Tatau (heaven).'
+                    },
+                    {
+                        judulID: '2. Seni Sastra Lisan Karungut',
+                        judulEN: '2. Karungut Oral Literature Art',
+                        img: 'Seni Sastra Lisan Karungut.jpg',
+                        descID: 'Seni bernyanyi lisan tradisional Dayak yang berisi nasihat leluhur, sejarah nenek moyang, dan puji-pujian adat.',
+                        descEN: 'A traditional Dayak vocal art conveying ancestral advice, genealogical history, and customary praises.'
+                    },
+                    {
+                        judulID: '3. Ritual "Manyahu" (Syukuran Panen)',
+                        judulEN: '3. "Manyahu" Harvest Thanksgiving Ritual',
+                        img: 'manyahu.jpg',
+                        descID: 'Upacara adat masyarakat Dayak sebagai bentuk terima kasih kepada Ranying Hatala Langit atas hasil panen dan keberkahan alam.',
+                        descEN: 'A Dayak customary ceremony expressing gratitude to Ranying Hatala Langit for bountiful harvests and nature’s blessings.'
+                    }
+                ]
+            },
+            "kaltara": {
+                judulID: "15. Kalimantan Utara: Irau Bulungan & Perbatasan",
+                judulEN: "15. North Kalimantan: Irau Bulungan & Border Customs",
+                pengantarID: "Budaya perbatasan negara yang kaya tradisi suku pedalaman dan pesisir:",
+                pengantarEN: "Borderland culture rich in inland and coastal tribal traditions:",
+                fallbackImg: "kalut.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Festival Irau Bulungan',
+                        judulEN: '1. Irau Bulungan Cultural Festival',
+                        img: 'bulungan.jpg',
+                        descID: 'Pesta budaya akbar dua tahunan yang mempertemukan berbagai suku perbatasan untuk menampilkan kesenian, pakaian adat, dan kuliner khas.',
+                        descEN: 'A grand biennial cultural festival uniting borderland ethnic groups to showcase traditional arts, attire, and local cuisine.'
+                    },
+                    {
+                        judulID: '2. Tari Tradisional Jepen',
+                        judulEN: '2. Traditional Jepen Dance',
+                        img: 'jepen.jpg',
+                        descID: 'Tarian pesisir bernafaskan Islam dengan iringan musik gambus dan tabuhan rebana yang dinamis.',
+                        descEN: 'An Islamic-inspired coastal dance accompanied by dynamic gambus lute melodies and frame drum beats.'
+                    },
+                    {
+                        judulID: '3. Upacara Adat "Birau"',
+                        judulEN: '3. "Birau" Customary Thanksgiving Ceremony',
+                        img: 'birau.jpg',
+                        descID: 'Tradisi syukuran dan penyambutan tamu agung masyarakat Tidung dan Bulungan yang diiringi musik tradisional serta jamuan adat.',
+                        descEN: 'A thanksgiving and honored-guest welcoming tradition of the Tidung and Bulungan peoples accompanied by traditional music and ceremonial feasts.'
+                    }
+                ]
+            },
+            "banten": {
+                judulID: "16. Banten: Debus, Suku Baduy & Seren Taun",
+                judulEN: "16. Banten: Debus, Baduy Tribe & Seren Taun",
+                pengantarID: "Perpaduan seni bela diri mistis, isolasi adat Suku Baduy, dan pesta panen tahunan:",
+                pengantarEN: "A blend of mystical martial arts, Baduy customary isolation, and annual harvest festivals:",
+                fallbackImg: "banten.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Atraksi Seni Debus',
+                        judulEN: '1. Debus Martial Art Performance',
+                        img: 'debus.jpg',
+                        descID: 'Atraksi kekebalan tubuh ekstrem di mana pemainnya kebal terhadap senjata tajam dan api berkat iringan mantera spiritual.',
+                        descEN: 'An extreme display of bodily invulnerability where performers withstand sharp weapons and fire through spiritual devotion and chants.'
+                    },
+                    {
+                        judulID: '2. Kearifan Adat Suku Baduy',
+                        judulEN: '2. Customary Wisdom of the Baduy Tribe',
+                        img: 'suku baduy.jpg',
+                        descID: 'Komunitas adat pedalaman yang hidup selaras dengan alam serta menolak segala bentuk modernisasi dan kendaraan bermotor.',
+                        descEN: 'An inland indigenous community living in strict harmony with nature while rejecting modern technology and motorized vehicles.'
+                    },
+                    {
+                        judulID: '3. Upacara Panen "Seren Taun"',
+                        judulEN: '3. "Seren Taun" Rice Harvest Ceremony',
+                        img: 'seren taun.jpg',
+                        descID: 'Perayaan syukur hasil panen padi masyarakat adat Kasepuhan Banten Kidul yang dilakukan setiap tahun dengan arak-arakan padi ke lumbung.',
+                        descEN: 'An annual rice harvest thanksgiving held by the Kasepuhan Banten Kidul indigenous community featuring a ceremonial parade of rice sheaves to the granary.'
+                    }
+                ]
+            },
+            "jakarta": {
+                judulID: "17. DKI Jakarta: Palang Pintu & Ondel-Ondel",
+                judulEN: "17. DKI Jakarta: Palang Pintu & Ondel-Ondel",
+                pengantarID: "Warisan budaya urban nusantara khas Betawi dalam pernikahan, arak-arakan, dan silaturahmi:",
+                pengantarEN: "Nusantara urban cultural heritage with Betawi customs in weddings, parades, and family gatherings:",
+                fallbackImg: "DKI.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tradisi Palang Pintu Betawi',
+                        judulEN: '1. Betawi Palang Pintu Wedding Tradition',
+                        img: 'palang pintu betawi.jpg',
+                        descID: 'Adu pantun jenaka dan peragaan silat antara utusan pengantin pria dengan pendekar tuan rumah sebelum gerbang pernikahan dibuka.',
+                        descEN: 'A witty poetic duel and silat martial arts exchange between the groom’s envoy and the bride’s champions before the wedding gate is opened.'
+                    },
+                    {
+                        judulID: '2. Pertunjukan Ondel-Ondel',
+                        judulEN: '2. Ondel-Ondel Giant Puppet Performance',
+                        img: 'ondel ondel.jpg',
+                        descID: 'Sepasang boneka raksasa berwajah ramah dan seram yang diarak keliling kampung diiringi musik kendang pencak untuk menolak bala.',
+                        descEN: 'A pair of giant male and female effigies paraded through neighborhoods to the rhythm of kendang pencak drums to ward off misfortune.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Nyorog" Jelang Ramadan',
+                        judulEN: '3. "Nyorog" Pre-Ramadan Gift Tradition',
+                        img: 'nyorog.jpg',
+                        descID: 'Tradisi mengantarkan bingkisan makanan atau bahan pokok kepada anggota keluarga yang lebih tua sebagai wujud bakti dan mempererat silaturahmi.',
+                        descEN: 'The tradition of delivering food parcels or staple groceries to older relatives ahead of Ramadan as a gesture of filial respect and kinship.'
+                    }
+                ]
+            },
+            "jawa-barat": {
+                judulID: "18. Jawa Barat: Angklung, Kujang & Tradisi Priangan",
+                judulEN: "18. West Java: Angklung, Kujang & Priangan Traditions",
+                pengantarID: "Menyimpan kekayaan seni suara bambu, senjata pusaka, dan ritual agraris Sunda:",
+                pengantarEN: "Preserving bamboo musical arts, heirloom weapons, and Sundanese agricultural rituals:",
+                fallbackImg: "jabar.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Kesenian Angklung Bambu',
+                        judulEN: '1. Bamboo Angklung Musical Art',
+                        img: 'seni angklung bambu.jpg',
+                        descID: 'Seni musik tradisional bambu yang dimainkan secara massal dan harmonis untuk melatih kekompakan serta kerja sama tim.',
+                        descEN: 'A traditional bamboo musical ensemble played harmoniously by groups, fostering unity and teamwork.'
+                    },
+                    {
+                        judulID: '2. Pusaka Kujang Sunda',
+                        judulEN: '2. Sundanese Kujang Heirloom Blade',
+                        img: 'kujang sunda.jpg',
+                        descID: 'Pusaka tradisional masyarakat Sunda yang melambangkan kekuatan, keberanian, dan identitas diri seorang kesatria.',
+                        descEN: 'A sacred Sundanese heirloom weapon symbolizing strength, courage, and knightly identity.'
+                    },
+                    {
+                        judulID: '3. Seren Taun Cigugur',
+                        judulEN: '3. Cigugur Seren Taun Harvest Ceremony',
+                        img: 'cigugur.jpg',
+                        descID: 'Upacara adat masyarakat Sunda di Kuningan sebagai ungkapan syukur atas hasil pertanian selama setahun yang penuh keagungan.',
+                        descEN: 'A majestic Sundanese customary ceremony in Kuningan expressing gratitude for a full year’s agricultural abundance.'
+                    }
+                ]
+            },
+            "jawa-tengah": {
+                judulID: "19. Jawa Tengah: Warisan Keraton, Batik & Candi",
+                judulEN: "19. Central Java: Royal Heritage, Batik & Temples",
+                pengantarID: "Pusat peradaban klasik Jawa yang kaya filosofi hidup, prosesi keraton, dan daur hidup anak:",
+                pengantarEN: "The center of classical Javanese civilization rich in life philosophy, court processions, and childhood rites:",
+                fallbackImg: "jateng2.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Filosofi Batik Klasik Keraton',
+                        judulEN: '1. Royal Classical Batik Philosophy',
+                        img: 'batik.jpg',
+                        descID: 'Seni membatik tulis tangan di mana setiap corak geometrisnya mengandung doa, harapan, dan status sosial bangsawan.',
+                        descEN: 'The art of hand-drawn wax-resist batik where every geometric motif carries prayers, hopes, and noble lineage.'
+                    },
+                    {
+                        judulID: '2. Tradisi Grebeg Keraton',
+                        judulEN: '2. Royal Palace Grebeg Procession',
+                        img: 'grebeg keraton.jpg',
+                        descID: 'Upacara tahunan keraton berupa arak-arakan gunungan berisi hasil bumi yang diperebutkan warga sebagai simbol berkah.',
+                        descEN: 'An annual royal procession featuring cone-shaped mounds (gunungan) of agricultural produce shared among citizens as symbols of blessing.'
+                    },
+                    {
+                        judulID: '3. Upacara "Tedak Siten" (Turun Tanah)',
+                        judulEN: '3. "Tedak Siten" (First Step on Earth) Ceremony',
+                        img: 'tedak siten.jpg',
+                        descID: 'Tradisi adat Jawa ketika bayi berusia sekitar 7–8 bulan pertama kali menginjakkan kaki ke tanah menggunakan rangkaian tangga tebu dan kurungan ayam.',
+                        descEN: 'A Javanese rite of passage when an infant around 7–8 months old first touches the ground, featuring a sugarcane ladder and decorative bamboo cage.'
+                    }
+                ]
+            },
+            "di-yogyakarta": {
+                judulID: "20. DI Yogyakarta: Pusat Kebudayaan Klasik & Keraton",
+                judulEN: "20. Special Region of Yogyakarta: Classical Culture & Royal Palace",
+                pengantarID: "Daerah istimewa yang konsisten merawat tradisi leluhur keraton dan ritual alam:",
+                pengantarEN: "A special region consistently preserving royal ancestral traditions and nature rituals:",
+                fallbackImg: "yogya.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Wayang Orang & Tari Klasik',
+                        judulEN: '1. Wayang Orang & Classical Court Dance',
+                        img: 'wayang orang.jpg',
+                        descID: 'Pementasan teater tari wiracarita Mahabharata dan Ramayana dengan gerak pakem estetika tinggi di lingkungan keraton.',
+                        descEN: 'Dance-drama performances of the Mahabharata and Ramayana epics executed with highly refined classical choreography in the royal court.'
+                    },
+                    {
+                        judulID: '2. Tradisi Sekaten Malem',
+                        judulEN: '2. Sekaten Royal Heritage Festival',
+                        img: 'sekaten malem.jpg',
+                        descID: 'Perayaan tradisional meriah menyambut Maulid Nabi di alun-alun utara yang diiringi gamelan pusaka Kyai Guntur Madu.',
+                        descEN: 'A vibrant traditional festival welcoming Prophet Muhammad’s birthday at the northern square accompanied by the sacred Kyai Guntur Madu gamelan.'
+                    },
+                    {
+                        judulID: '3. Upacara Adat "Labuhan" Keraton',
+                        judulEN: '3. Royal "Labuhan" Offering Ceremony',
+                        img: 'labuhan.jpg',
+                        descID: 'Ritual tahunan keraton dengan melarungkan ubarampe ke Pantai Parangkusumo atau Gunung Merapi sebagai permohonan keselamatan dan keseimbangan alam.',
+                        descEN: 'An annual royal ritual offering sacred items at Parangkusumo Beach or Mount Merapi in prayer for safety and ecological harmony.'
+                    }
+                ]
+            },
+            "jawa-timur": {
+                judulID: "21. Jawa Timur: Reog Ponorogo & Karapan Sapi",
+                judulEN: "21. East Java: Reog Ponorogo & Madura Bull Racing",
+                pengantarID: "Perpaduan kebudayaan mataraman, pesisir, pegunungan Tengger, dan Madura yang dinamis:",
+                pengantarEN: "A dynamic blend of Mataraman, coastal, Tengger highland, and Madurese cultures:",
+                fallbackImg: "jatim.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Kesenian Reog Ponorogo',
+                        judulEN: '1. Reog Ponorogo Performing Art',
+                        img: 'reog ponorogo.jpg',
+                        descID: 'Pertunjukan topeng singo barong berbobot puluhan kilogram yang digigit dengan kekuatan gigi penari diiringi tabuhan gamelan kencang.',
+                        descEN: 'A dramatic dance featuring the massive Singo Barong lion-peacock mask weighing tens of kilograms, lifted solely by the dancer’s jaw strength.'
+                    },
+                    {
+                        judulID: '2. Karapan Sapi Madura',
+                        judulEN: '2. Madura Traditional Bull Racing',
+                        img: 'karapan sapi.jpg',
+                        descID: 'Tradisi pacuan sapi tradisional di mana sepasang sapi berlari kencang menarik kereta kayu dikendalikan seorang joki.',
+                        descEN: 'A traditional bull-racing spectacle where a pair of bulls sprint down a track pulling a wooden sled steered by a jockey.'
+                    },
+                    {
+                        judulID: '3. Upacara "Yadnya Kasada" Suku Tengger',
+                        judulEN: '3. Tengger Tribe "Yadnya Kasada" Ceremony',
+                        img: 'yadnya kasada.jpg',
+                        descID: 'Ritual adat masyarakat Tengger di kawasan Gunung Bromo dengan mempersembahkan hasil bumi ke kawah sebagai wujud syukur kepada Sang Hyang Widhi.',
+                        descEN: 'A sacred Tengger ritual at Mount Bromo where agricultural offerings are cast into the volcanic crater in gratitude to Sang Hyang Widhi.'
+                    }
+                ]
+            },
+            "bali": {
+                judulID: "22. Bali: Seni Tari Sakral & Upacara Ngaben",
+                judulEN: "22. Bali: Sacred Dances & Ngaben Ceremony",
+                pengantarID: "Pulau dewata yang terkenal dengan harmoni spiritual, penyucian, dan alam:",
+                pengantarEN: "The Island of the Gods renowned for spiritual harmony, purification, and nature:",
+                fallbackImg: "bali1.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tari Barong & Kecak',
+                        judulEN: '1. Barong & Kecak Sacred Dances',
+                        img: 'tari barong.jpg',
+                        descID: 'Seni pertunjukan sakral yang menceritakan pertempuran abadi antara kebaikan melawan kekuatan jahat.',
+                        descEN: 'Sacred performing arts depicting the eternal cosmic battle between good (Dharma) and evil (Adharma).'
+                    },
+                    {
+                        judulID: '2. Upacara Ngaben Massal',
+                        judulEN: '2. Mass Ngaben Cremation Ceremony',
+                        img: 'ngaben massal.jpg',
+                        descID: 'Ritual suci pembakaran jenazah untuk mengembalikan unsur panca maha bhuta raga kembali ke alam semesta.',
+                        descEN: 'A sacred Hindu cremation ritual returning the five physical elements (Panca Maha Bhuta) of the body back to the universe.'
+                    },
+                    {
+                        judulID: '3. Ritual Penyucian "Melasti"',
+                        judulEN: '3. "Melasti" Sea Purification Ritual',
+                        img: 'melasti.jpg',
+                        descID: 'Upacara adat umat Hindu Bali menuju sumber air atau pantai menjelang Hari Raya Nyepi untuk menyucikan diri dan pratima dari kekotoran batin.',
+                        descEN: 'A Balinese Hindu procession to sacred springs or beaches ahead of Nyepi Day to purify both devotees and temple effigies.'
+                    }
+                ]
+            },
+            "nusa-tenggara-timur": {
+                judulID: "23. Nusa Tenggara Timur: Komodo & Sasando",
+                judulEN: "23. East Nusa Tenggara: Komodo & Sasando",
+                pengantarID: "Kepulauan eksotis dengan kebudayaan maritim, tenun ikat, dan ritual berkuda adat:",
+                pengantarEN: "Exotic islands with unique maritime cultures, ikat weaving, and ceremonial horse rituals:",
+                fallbackImg: "ntt.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Alat Musik Tradisional Sasando',
+                        judulEN: '1. Traditional Sasando String Instrument',
+                        img: 'sasando.jpg',
+                        descID: 'Alat musik petik unik yang terbuat dari bambu berbalut anyaman daun lontar berbentuk setengah bola penyu.',
+                        descEN: 'A unique plucked harp made from a bamboo tube surrounded by a hemisphere-shaped resonator woven from dried lontar palm leaves.'
+                    },
+                    {
+                        judulID: '2. Tenun Ikat Eksotis NTT',
+                        judulEN: '2. Exotic NTT Handwoven Ikat Cloth',
+                        img: 'tenun ntt.jpg',
+                        descID: 'Mahakarya tenun tangan wanita lokal dengan pewarnaan alami dari akar pohon dan motif filosofis leluhur.',
+                        descEN: 'Handwoven textile masterpieces crafted by local women using natural plant-root dyes and ancestral philosophical motifs.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Pasola" Pulau Sumba',
+                        judulEN: '3. Sumba Island "Pasola" Jousting Tradition',
+                        img: 'pasola.jpg',
+                        descID: 'Permainan ketangkasan berkuda saling melempar lembing kayu tumpul antar-kelompok sebagai ritual adat menjelang musim tanam.',
+                        descEN: 'A mounted spear-throwing equestrian game between rival teams held as a customary ritual marking the planting season.'
+                    }
+                ]
+            },
+            "nusa-tenggara-barat": {
+                judulID: "24. Nusa Tenggara Barat: Kebudayaan Sasak & Peresean",
+                judulEN: "24. West Nusa Tenggara: Sasak Culture & Peresean",
+                pengantarID: "Menyimpan keindahan arsitektur tradisional suku Sasak, seni ketangkasan, dan tradisi pantai:",
+                pengantarEN: "Preserving traditional Sasak architecture, martial arts, and coastal traditions:",
+                fallbackImg: "ntb.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Kampung Adat Sade Sasak',
+                        judulEN: '1. Sade Sasak Traditional Village',
+                        img: 'sade sasak.jpg',
+                        descID: 'Desa adat yang mempertahankan rumah lumbung jerami serta tradisi unik mengepel lantai rumah menggunakan kotoran kerbau.',
+                        descEN: 'A traditional village preserving thatched-roof bale lumbung houses and the unique custom of polishing earthen floors with buffalo dung.'
+                    },
+                    {
+                        judulID: '2. Peresean (Tarung Rotan)',
+                        judulEN: '2. Peresean (Rattan Stick Duel)',
+                        img: 'tarung rotan.jpg',
+                        descID: 'Seni pertarungan tradisional suku Sasak antara dua petarung (pepadu) menggunakan tongkat rotan dan perisai kulit.',
+                        descEN: 'A traditional Sasak martial duel between two fighters (pepadu) armed with rattan sticks and cowhide shields.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Bau Nyale" Lombok',
+                        judulEN: '3. Lombok "Bau Nyale" Sea Worm Festival',
+                        img: 'bau nyale.jpg',
+                        descID: 'Tradisi menangkap cacing laut (nyale) di pantai selatan Lombok yang dipercaya masyarakat Sasak sebagai penjelmaan Putri Mandalika.',
+                        descEN: 'The annual tradition of catching iridescent sea worms (nyale) along Lombok’s southern coast, believed to be the incarnation of Princess Mandalika.'
+                    }
+                ]
+            },
+            "gorontalo": {
+                judulID: "25. Gorontalo: Sulaman Karawo & Momoango",
+                judulEN: "25. Gorontalo: Karawo Embroidery & Momoango",
+                pengantarID: "Pusat kebudayaan tua di jazirah utara pulau Sulawesi dengan sulaman, gelar adat, dan festival lampu:",
+                pengantarEN: "An ancient cultural center in northern Sulawesi with embroidery, titles, and lantern festivals:",
+                fallbackImg: "gorontalo.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Sulaman Tangan Karawo',
+                        judulEN: '1. Karawo Hand-Pulled Embroidery',
+                        img: 'karawo.jpg',
+                        descID: 'Seni sulam kain tradisional khas Gorontalo yang dikerjakan sepenuhnya menggunakan tangan dengan tingkat ketelitian tinggi.',
+                        descEN: 'Gorontalo’s signature traditional textile embroidery crafted entirely by hand with extraordinary precision.'
+                    },
+                    {
+                        judulID: '2. Upacara Adat Momoango',
+                        judulEN: '2. Momoango Customary Title Ceremony',
+                        img: 'momoango.jpg',
+                        descID: 'Upacara penobatan atau pemberian gelar adat kehormatan kepada tokoh masyarakat yang dianggap berjasa.',
+                        descEN: 'A traditional investiture ceremony conferring honorary customary titles upon distinguished community figures.'
+                    },
+                    {
+                        judulID: '3. Festival "Tumbilotohe" (Pasang Lampu)',
+                        judulEN: '3. "Tumbilotohe" Lantern Lighting Festival',
+                        img: 'tumbilotohe.jpg',
+                        descID: 'Tradisi menyalakan lampu minyak tanah atau damar di halaman rumah pada malam-malam terakhir Ramadan sebagai simbol cahaya dan kebersamaan.',
+                        descEN: 'The tradition of lighting oil lamps in house yards during the final nights of Ramadan as a symbol of spiritual light and unity.'
+                    }
+                ]
+            },
+            "sulawesi-barat": {
+                judulID: "26. Sulawesi Barat: Perahu Sandeq & Tenun Mandar",
+                judulEN: "26. West Sulawesi: Sandeq Sailboats & Mandar Weaving",
+                pengantarID: "Kawasan pesisir dan pegunungan dengan warisan bahari, tenun sutra, dan tradisi syukur:",
+                pengantarEN: "Coastal and mountainous regions with maritime heritage, silk weaving, and thanksgiving rites:",
+                fallbackImg: "sulbar.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Perahu Layar Sandeq',
+                        judulEN: '1. Traditional Sandeq Outrigger Sailboat',
+                        img: 'layar sandeq.jpg',
+                        descID: 'Perahu layar tradisional suku Mandar berkecepatan tinggi yang menjadi simbol ketangguhan pelaut nusantara.',
+                        descEN: 'A high-speed traditional Mandar outrigger sailboat symbolizing the seamanship of Nusantara mariners.'
+                    },
+                    {
+                        judulID: '2. Tenun Sutra Mandar',
+                        judulEN: '2. Mandar Handwoven Silk',
+                        img: 'sutra mandar.jpg',
+                        descID: 'Kain tenun sutra khas bercorak garis geometris tajam yang ditenun secara tradisional oleh para wanita.',
+                        descEN: 'Distinctive silk sarongs featuring crisp geometric stripes woven on traditional looms by Mandar women.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Sayyang Pattuqdu" (Kuda Menari)',
+                        judulEN: '3. "Sayyang Pattuqdu" (Dancing Horse) Parade',
+                        img: 'sayyang pattuqdu.jpg',
+                        descID: 'Tradisi mengarak anak yang telah menamatkan bacaan Al-Quran dengan menaiki kuda yang menari mengikuti irama rebana.',
+                        descEN: 'A celebratory parade honoring children who have completed reciting the Quran by riding horses trained to dance to frame drum beats.'
+                    }
+                ]
+            },
+            "sulawesi-tengah": {
+                judulID: "27. Sulawesi Tengah: Megalitikum Lembah Bada & Balia",
+                judulEN: "27. Central Sulawesi: Bada Valley Megaliths & Balia",
+                pengantarID: "Menyimpan misteri artefak batu purbakala, ritual penyembuhan, dan pesta panen:",
+                pengantarEN: "Preserving ancient stone artifact mysteries, healing rituals, and harvest feasts:",
+                fallbackImg: "sulteng.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Arca Megalitikum Lembah Bada',
+                        judulEN: '1. Bada Valley Megalithic Statues',
+                        img: 'lembah bada.jpg',
+                        descID: 'Patung-patung batu purbakala misterius berbentuk manusia megalitikum peninggalan ribuan tahun lalu.',
+                        descEN: 'Mysterious ancient anthropomorphic stone monoliths dating back thousands of years in Lore Lindu.'
+                    },
+                    {
+                        judulID: '2. Ritual Pengobatan Balia',
+                        judulEN: '2. Balia Traditional Healing Ritual',
+                        img: 'balia.jpg',
+                        descID: 'Upacara penyembuhan tradisional suku Kaili menggunakan tarian berputar dan mantera untuk memanggil roh baik.',
+                        descEN: 'A traditional Kaili healing ceremony utilizing whirling dances and chants to summon benevolent spirits.'
+                    },
+                    {
+                        judulID: '3. Pesta Panen "Padungku"',
+                        judulEN: '3. "Padungku" Harvest Thanksgiving Festival',
+                        img: 'padungku.jpg',
+                        descID: 'Upacara syukur masyarakat Pamona di sekitar Danau Poso setelah panen padi dengan menabuh lesung kayu secara berirama.',
+                        descEN: 'A thanksgiving ceremony of the Pamona people around Lake Poso after the rice harvest, featuring rhythmic wooden mortar percussion.'
+                    }
+                ]
+            },
+            "sulawesi-utara": {
+                judulID: "28. Sulawesi Utara: Tari Kabasaran & Waruga",
+                judulEN: "28. North Sulawesi: Kabasaran Dance & Waruga Tombs",
+                pengantarID: "Kekayaan tradisi dan kesenian masyarakat di ujung utara Sulawesi:",
+                pengantarEN: "Rich traditions and arts in the northern tip of Sulawesi:",
+                fallbackImg: "sulut.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tari Perang Kabasaran',
+                        judulEN: '1. Kabasaran Minahasa War Dance',
+                        img: 'perang kabasaran.jpg',
+                        descID: 'Tari keprajuritan tradisional suku Minahasa dengan pakaian merah menyala dan gerakan mata tajam menggentarkan musuh.',
+                        descEN: 'A traditional Minahasa warrior dance in bright red attire featuring fierce gazes and dynamic sword-and-spear movements.'
+                    },
+                    {
+                        judulID: '2. Situs Kubur Batu Waruga',
+                        judulEN: '2. Waruga Ancient Stone Sarcophagi',
+                        img: 'batu ewaruga.jpg',
+                        descID: 'Tradisi pemakaman leluhur kuno di mana jenazah diletakkan dalam posisi duduk meringkuk di dalam kotak batu.',
+                        descEN: 'An ancient Minahasan burial tradition where the deceased were placed in a fetal sitting position inside carved stone boxes.'
+                    },
+                    {
+                        judulID: '3. Tari Adat "Maengket" Minahasa',
+                        judulEN: '3. Minahasa Traditional "Maengket" Dance',
+                        img: 'maengket minahasa.jpg',
+                        descID: 'Tarian tradisional yang menggambarkan rasa syukur atas hasil panen dan kehidupan sehari-hari masyarakat Minahasa.',
+                        descEN: 'A communal traditional dance portraying gratitude for harvests and the daily social life of the Minahasa people.'
+                    }
+                ]
+            },
+            "sulawesi-tenggara": {
+                judulID: "29. Sulawesi Tenggara: Kesultanan Buton & Lariangi",
+                judulEN: "29. Southeast Sulawesi: Buton Sultanate & Lariangi",
+                pengantarID: "Pusat sejarah kesultanan, benteng pertahanan megah, dan tradisi jamuan adat:",
+                pengantarEN: "Historical center of the sultanate, grand fortress, and customary feasts:",
+                fallbackImg: "sultenggara.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Benteng Keraton Buton',
+                        judulEN: '1. Buton Royal Palace Fortress',
+                        img: 'buton.jpg',
+                        descID: 'Kompleks benteng pertahanan batu purba terluas di dunia yang mengelilingi kawasan pusat kesultanan.',
+                        descEN: 'The world’s largest ancient stone fortress complex encircling the historic center of the Buton Sultanate.'
+                    },
+                    {
+                        judulID: '2. Tari Tradisional Lariangi',
+                        judulEN: '2. Traditional Lariangi Royal Dance',
+                        img: 'lariangi.jpg',
+                        descID: 'Tari adat penolak bala dan penyambutan tamu agung dari Kepulauan Wakatobi.',
+                        descEN: 'A traditional ceremonial dance from the Wakatobi Islands performed to ward off misfortune and welcome honored guests.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Pekande-Kandea" Buton',
+                        judulEN: '3. Buton "Pekande-Kandea" Hospitality Banquet',
+                        img: 'pekande.jpg',
+                        descID: 'Tradisi menyuapi para pemuda dan tamu kehormatan oleh gadis-gadis berbusana adat sebagai tanda penghormatan.',
+                        descEN: 'A traditional hospitality banquet where young women in customary dress hand-feed honored guests as a mark of deep respect.'
+                    }
+                ]
+            },
+            "sulawesi-selatan": {
+                judulID: "30. Sulawesi Selatan: Kapal Phinisi & Rambu Solo",
+                judulEN: "30. South Sulawesi: Phinisi Ships & Rambu Solo",
+                pengantarID: "Pusat pelaut ulung, upacara adat Toraja, dan tradisi awal musim tanam:",
+                pengantarEN: "Center of master sailors, Toraja ceremonies, and planting season traditions:",
+                fallbackImg: "sulsel.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Pembuatan Kapal Phinisi Bulukumba',
+                        judulEN: '1. Bulukumba Phinisi Wooden Shipbuilding',
+                        img: 'kapal pinisi.jpg',
+                        descID: 'Tradisi pembuatan kapal kayu layar agung warisan tak benda UNESCO tanpa menggunakan paku besi.',
+                        descEN: 'The UNESCO-recognized intangible heritage of crafting majestic wooden schooners without iron nails.'
+                    },
+                    {
+                        judulID: '2. Upacara Pemakaman Rambu Solo',
+                        judulEN: '2. Toraja Rambu Solo Funeral Ceremony',
+                        img: 'rambu solo.jpg',
+                        descID: 'Upacara kedukaan Toraja yang megah dan sakral sebagai penghormatan terakhir menuju alam baka.',
+                        descEN: 'A grand and sacred Torajan funeral ritual honoring the departed on their journey to the afterlife (Puya).'
+                    },
+                    {
+                        judulID: '3. Ritual "Mappalili" Suku Bugis',
+                        judulEN: '3. Bugis Tribe "Mappalili" Planting Ritual',
+                        img: 'mappalili.jpg',
+                        descID: 'Upacara adat turun ke sawah yang menandai dimulainya musim tanam padi dengan prosesi sakral bersama bissu dan tokoh adat.',
+                        descEN: 'A customary ceremony marking the start of the rice-planting season through sacred processions led by bissu priests and elders.'
+                    }
+                ]
+            },
+            "maluku-utara": {
+                judulID: "31. Maluku Utara: Sejarah Rempah Ternate & Tidore",
+                judulEN: "31. North Maluku: Spice History of Ternate & Tidore",
+                pengantarID: "Jalur utama perdagangan rempah dunia masa lampau dengan jejak kesultanan dan ritual gunung:",
+                pengantarEN: "The main global spice trade route of the past with sultanate heritage and mountain rituals:",
+                fallbackImg: "malukut.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Istana Kesultanan Ternate',
+                        judulEN: '1. Palace of the Ternate Sultanate',
+                        img: 'ternate.jpg',
+                        descID: 'Saksi bisu kejayaan kerajaan Islam penghasil rempah terbesar di dunia abad pertengahan.',
+                        descEN: 'A living monument to the medieval Islamic sultanate that served as the world’s premier clove producer.'
+                    },
+                    {
+                        judulID: '2. Tradisi Kololi Kie',
+                        judulEN: '2. Kololi Kie Island-Circling Ritual',
+                        img: 'kololi kie.jpg',
+                        descID: 'Ritual adat mengelilingi gunung berapi sebagai bentuk penghormatan spiritual kepada alam.',
+                        descEN: 'A customary ritual circumnavigating the volcanic island by sea as a spiritual tribute to nature and ancestral guardians.'
+                    },
+                    {
+                        judulID: '3. Tari Tradisional "Kabata" Maluku Utara',
+                        judulEN: '3. North Maluku Traditional "Kabata" Dance',
+                        img: 'kabata.jpg',
+                        descID: 'Tarian adat yang diiringi syair atau nyanyian tradisional untuk menyambut tamu maupun mengiringi upacara adat.',
+                        descEN: 'A traditional dance accompanied by poetic chants sung to welcome guests and grace customary ceremonies.'
+                    }
+                ]
+            },
+            "maluku": {
+                judulID: "32. Maluku: Pela Gandong & Musik Kepulauan",
+                judulEN: "32. Maluku: Pela Gandong & Island Music",
+                pengantarID: "Sistem persaudaraan adat antar-desa, musik kepulauan, dan tradisi ketangkasan:",
+                pengantarEN: "Traditional inter-village brotherhood system, island music, and endurance traditions:",
+                fallbackImg: "maluku.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Ikatan Pela Gandong',
+                        judulEN: '1. Pela Gandong Brotherhood Pact',
+                        img: 'pela gandong.jpg',
+                        descID: 'Perjanjian suci persaudaraan sosial antar-kampung atau beda agama untuk saling melindungi.',
+                        descEN: 'A sacred customary brotherhood covenant uniting different villages or faiths in mutual protection and solidarity.'
+                    },
+                    {
+                        judulID: '2. Harmoni Musik Tifa & Ukulele',
+                        judulEN: '2. Tifa & Ukulele Island Musical Harmony',
+                        img: 'ukulele.jpg',
+                        descID: 'Seni musik tradisional khas pesisir kepulauan Maluku yang riang dan penuh semangat kebersamaan.',
+                        descEN: 'Lively coastal Malukan traditional music blending tifa drums and ukulele rhythms in joyful togetherness.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Pukul Sapu Lidi" Morella',
+                        judulEN: '3. Morella "Pukul Sapu Lidi" Broomstick Ritual',
+                        img: 'pukul sapu lidi.jpg',
+                        descID: 'Tradisi adu ketangkasan menggunakan ikatan lidi enau oleh pemuda adat di Negeri Morella dan Mamala sebagai simbol keteguhan.',
+                        descEN: 'An endurance ritual where young men in Morella and Mamala strike each other with bundles of palm-rib sticks as a symbol of resilience and brotherhood.'
+                    }
+                ]
+            },
+            "papua-barat": {
+                judulID: "33. Papua Barat: Tradisi Sasi & Ukiran Kayu",
+                judulEN: "33. West Papua: Sasi Tradition & Wood Carving",
+                pengantarID: "Kekayaan alam dan budaya di semenanjung kepala burung Papua:",
+                pengantarEN: "Natural and cultural richness in the Bird's Head Peninsula of Papua:",
+                fallbackImg: "papuabarat.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Tradisi Konservasi Sasi Laut',
+                        judulEN: '1. Marine Sasi Conservation Tradition',
+                        img: 'sasi laut.jpg',
+                        descID: 'Kearifan lokal berupa larangan mengambil hasil laut selama kurun waktu tertentu demi menjaga ekosistem.',
+                        descEN: 'Indigenous ecological wisdom imposing a temporary ban on harvesting marine resources to allow ecosystems to regenerate.'
+                    },
+                    {
+                        judulID: '2. Seni Ukir Kayu Tradisional',
+                        judulEN: '2. Traditional Wood Carving Art',
+                        img: 'ukir kayu.jpg',
+                        descID: 'Seni rupa patung dan ukiran kayu khas suku-suku asli pesisir Papua Barat.',
+                        descEN: 'Distinctive wood sculptures and ancestral carvings crafted by indigenous coastal tribes of West Papua.'
+                    },
+                    {
+                        judulID: '3. Tari Adat "Mod Aki Aksa"',
+                        judulEN: '3. "Mod Aki Aksa" Arfak Traditional Dance',
+                        img: 'mod aki aksa.jpg',
+                        descID: 'Tarian tradisional masyarakat Arfak di Pegunungan Arfak yang menyerupai gerakan burung dan sarang semut.',
+                        descEN: 'A traditional dance of the Arfak people in the Arfak Mountains mimicking birds of paradise and ant nests.'
+                    }
+                ]
+            },
+            "papua": {
+                judulID: "34. Papua: Festival Danau Sentani & Tifa",
+                judulEN: "34. Papua: Lake Sentani Festival & Tifa",
+                pengantarID: "Pusat seni rupa, alat musik pukul, dan tarian pergaulan di sekitar Danau Sentani:",
+                pengantarEN: "Center of visual arts, percussion instruments, and social dances around Lake Sentani:",
+                fallbackImg: "papua.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Festival Danau Sentani',
+                        judulEN: '1. Lake Sentani Cultural Festival',
+                        img: 'danau sentani.jpg',
+                        descID: 'Perayaan budaya akbar di atas perahu hias dengan tarian kolosal di tepi Danau Sentani.',
+                        descEN: 'A grand cultural celebration featuring colossal dances performed aboard decorated boats on Lake Sentani.'
+                    },
+                    {
+                        judulID: '2. Pembuatan Alat Musik Tifa',
+                        judulEN: '2. Crafting Traditional Tifa Drums',
+                        img: 'buat tifa.jpg',
+                        descID: 'Seni ukir instrumen musik pukul tradisional Papua dari kayu pilihan dan kulit biawak.',
+                        descEN: 'The art of carving traditional Papuan percussion drums from select hardwood and monitor lizard skin.'
+                    },
+                    {
+                        judulID: '3. Tari "Yospan" (Yosim Pancar)',
+                        judulEN: '3. "Yospan" (Yosim Pancar) Social Dance',
+                        img: 'yospann.jpg',
+                        descID: 'Tarian pergaulan penuh semangat dan keceriaan masyarakat pesisir Papua yang diiringi musik tifa, ukulele, dan gitar.',
+                        descEN: 'An energetic, joyful social dance of coastal Papua accompanied by tifa drums, ukuleles, and guitars.'
+                    }
+                ]
+            },
+            "papua-tengah": {
+                judulID: "35. Papua Tengah: Rumah Kaki Seribu & Bakar Batu",
+                judulEN: "35. Central Papua: Thousand-Legged House & Stone Burning",
+                pengantarID: "Kehidupan selaras dengan alam pegunungan dan pesisir Papua Tengah:",
+                pengantarEN: "Life in harmony with the mountains and coasts of Central Papua:",
+                fallbackImg: "papuatengah.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Rumah Adat Kaki Seribu',
+                        judulEN: '1. Thousand-Legged Traditional Stilt House',
+                        img: 'kakiseribu.jpg',
+                        descID: 'Arsitektur hunian tradisional suku pedalaman dengan tiang-tiang kayu penopang yang banyak agar tahan dingin.',
+                        descEN: 'Traditional highland architecture supported by numerous wooden stilts to insulate against mountain cold.'
+                    },
+                    {
+                        judulID: '2. Upacara Adat Bakar Batu',
+                        judulEN: '2. Bakar Batu (Stone-Burning) Feast Ceremony',
+                        img: 'bakar batu.jpg',
+                        descID: 'Ritual memasak bersama menggunakan batu panas sebagai simbol perdamaian, rasa syukur, dan kebersamaan.',
+                        descEN: 'A communal cooking ritual using heated river stones as a symbol of peace, gratitude, and solidarity.'
+                    },
+                    {
+                        judulID: '3. Anyaman Tas "Noken" Papua Tengah',
+                        judulEN: '3. Central Papuan Woven "Noken" Bag',
+                        img: 'noken.jpg',
+                        descID: 'Kerajinan tas rajut berbahan serat kulit kayu atau anggrek hutan yang dibawa menggunakan kepala dan sarat makna budaya.',
+                        descEN: 'Hand-knitted bags crafted from tree bark or wild orchid fibers, carried from the forehead and rich in cultural symbolism.'
+                    }
+                ]
+            },
+            "papua-pegunungan": {
+                judulID: "36. Papua Pegunungan: Festival Lembah Baliem",
+                judulEN: "36. Highland Papua: Baliem Valley Festival",
+                pengantarID: "Lembah megah di pegunungan tengah dengan tradisi purba dan anyaman khas:",
+                pengantarEN: "A magnificent highland valley with preserved traditions and distinctive weaving:",
+                fallbackImg: "papuagunung.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Festival Lembah Baliem',
+                        judulEN: '1. Baliem Valley Cultural Festival',
+                        img: 'lembah baliem.jpg',
+                        descID: 'Simulasi perang suku tahunan suku Dani untuk merayakan persatuan dan melestarikan budaya leluhur.',
+                        descEN: 'An annual mock tribal battle by the Dani people celebrating unity and preserving ancestral heritage.'
+                    },
+                    {
+                        judulID: '2. Pembuatan Noken & Koteka',
+                        judulEN: '2. Crafting Noken Bags & Koteka',
+                        img: 'buat koteka.jpg',
+                        descID: 'Seni merajut tas serat kayu noken yang diakui UNESCO serta busana tradisional koteka.',
+                        descEN: 'The UNESCO-recognized art of weaving wood-fiber noken bags alongside traditional koteka attire.'
+                    },
+                    {
+                        judulID: '3. Tradisi "Purakita" Pegunungan Tengah',
+                        judulEN: '3. Central Highlands "Purakita" Exchange Tradition',
+                        img: 'purakita.jpg',
+                        descID: 'Tradisi tukar-menukar hasil bumi, ternak, dan benda adat untuk mempererat hubungan kekerabatan serta menyelesaikan urusan adat.',
+                        descEN: 'A customary exchange of crops, livestock, and ceremonial goods to strengthen kinship ties and settle customary affairs.'
+                    }
+                ]
+            },
+            "papua-selatan": {
+                judulID: "37. Papua Selatan: Kebudayaan Asmat & Patung Bis",
+                judulEN: "37. South Papua: Asmat Culture & Bis Poles",
+                pengantarID: "Seni ukir kayu suku Asmat, navigasi rawa, dan tarian sakral Papua Selatan:",
+                pengantarEN: "Asmat wood carving arts, swamp navigation, and sacred dances of South Papua:",
+                fallbackImg: "papuaselatan.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Pembuatan Patung Bis Asmat',
+                        judulEN: '1. Carving Asmat Ancestral Bis Poles',
+                        img: 'patung bis asmat.jpg',
+                        descID: 'Seni ukir kayu sakral bertingkat sebagai bentuk penghormatan kepada arwah leluhur.',
+                        descEN: 'Sacred multi-tiered wooden poles carved in reverence to ancestral spirits.'
+                    },
+                    {
+                        judulID: '2. Navigasi Perahu Lesung Rawa',
+                        judulEN: '2. Swamp Dugout Canoe Navigation',
+                        img: 'perahu lesung rawa.jpg',
+                        descID: 'Keahlian membuat dan mengemudikan perahu lesung tunggal di perairan rawa bakau.',
+                        descEN: 'The traditional mastery of carving and standing-paddling single-log dugout canoes through mangrove swamps.'
+                    },
+                    {
+                        judulID: '3. Tari Adat "Gatsi" Suku Marind',
+                        judulEN: '3. Marind Tribe Traditional "Gatsi" Dance',
+                        img: 'gatsi.jpg',
+                        descID: 'Tarian tradisional masyarakat Marind-Anim yang ditarikan dengan penuh wibawa pada upacara adat penting.',
+                        descEN: 'A dignified traditional dance of the Marind-Anim people performed during major customary ceremonies.'
+                    }
+                ]
+            },
+            "papua-barat-daya": {
+                judulID: "38. Papua Barat Daya: Raja Ampat & Sasi Laut",
+                judulEN: "38. Southwest Papua: Raja Ampat & Marine Sasi",
+                pengantarID: "Gerbang kepulauan bahari dunia dengan tradisi konservasi, tari pesisir, dan nyanyian adat:",
+                pengantarEN: "A world-renowned marine archipelago gateway with conservation traditions, coastal dances, and customary chants:",
+                fallbackImg: "barday.jpg",
+                daftarAdat: [
+                    {
+                        judulID: '1. Sasi Laut Kepulauan Raja Ampat',
+                        judulEN: '1. Raja Ampat Archipelago Marine Sasi',
+                        img: 'sasi raja ampat.jpg',
+                        descID: 'Sistem konservasi tradisional perlindungan ekosistem terumbu karang dan biota laut oleh masyarakat adat.',
+                        descEN: 'A traditional marine conservation system safeguarding coral reefs and sea life by indigenous coastal communities.'
+                    },
+                    {
+                        judulID: '2. Tari Pesisir Raja Ampat',
+                        judulEN: '2. Raja Ampat Coastal Welcoming Dance',
+                        img: 'tari pesisir.jpg',
+                        descID: 'Seni pertunjukan tari tradisional menyambut tamu agung khas kepulauan barat daya.',
+                        descEN: 'A traditional coastal dance performed to welcome honored guests in the southwestern archipelago.'
+                    },
+                    {
+                        judulID: '3. Tradisi Nyanyian Adat "Wor"',
+                        judulEN: '3. "Wor" Customary Song & Dance Tradition',
+                        img: 'wor.jpg',
+                        descID: 'Ritual nyanyian dan tarian adat masyarakat pesisir Papua Barat Daya yang mengisahkan perjalanan leluhur dan doa kehidupan.',
+                        descEN: 'A ritual of traditional songs and dances of Southwest Papua recounting ancestral voyages and prayers for life.'
+                    }
+                ]
+            }
+        };
+
+        let activeProvinceKey = null;
+
+        function applyLanguageUI() {
+            const navBilingual = document.getElementById('bilingual-nav');
+            navBilingual.innerText = currentLang === 'ID' ? navBilingual.getAttribute('data-id') : navBilingual.getAttribute('data-en');
+            
+            document.querySelectorAll('[data-id]').forEach(el => {
+                if (el !== navBilingual) {
+                    if (currentLang === 'EN') {
+                        if (el.getAttribute('data-en')) el.innerText = el.getAttribute('data-en');
+                    } else {
+                        if (el.getAttribute('data-id')) el.innerText = el.getAttribute('data-id');
+                    }
+                }
+            });
+
+            const input = document.getElementById('mainSearchInput');
+            input.placeholder = currentLang === 'EN' ? input.getAttribute('data-en-ph') : input.getAttribute('data-id-ph');
+
+            if (activeProvinceKey) {
+                bukaDetail(activeProvinceKey);
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ID' ? 'EN' : 'ID';
+            localStorage.setItem('nusalingo_lang', currentLang);
+            applyLanguageUI();
+        }
+
+        function performSearch() {
+            let filter = document.getElementById('mainSearchInput').value.toLowerCase();
+            let cards = document.querySelectorAll('#searchResultList .result-card');
+            
+            cards.forEach(card => {
+                let keywords = card.getAttribute('data-keywords') || '';
+                let text = card.innerText.toLowerCase();
+                if (keywords.includes(filter) || text.includes(filter)) {
+                    card.style.display = "flex";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        function bukaDetail(kodeProvinsi) {
+            activeProvinceKey = kodeProvinsi;
+            const modal = document.getElementById('modalDetail');
+            const elJudul = document.getElementById('modalJudul');
+            const elIsi = document.getElementById('modalIsiTeks');
+
+            const info = dataBudayaNusantara[kodeProvinsi];
+            if (!info) {
+                elJudul.innerText = currentLang === 'ID' ? "Detail Kebudayaan" : "Cultural Details";
+                elIsi.innerHTML = `<p>${currentLang === 'ID' ? "Informasi detail untuk wilayah ini sedang disiapkan." : "Detailed information for this region is being prepared."}</p>`;
+                modal.style.display = 'flex';
+                return;
+            }
+
+            elJudul.innerText = currentLang === 'EN' ? info.judulEN : info.judulID;
+
+            let htmlKonten = `<p style="margin-bottom: 1.5rem;">${currentLang === 'EN' ? info.pengantarEN : info.pengantarID}</p>`;
+            info.daftarAdat.forEach(item => {
+                const judulItem = currentLang === 'EN' ? item.judulEN : item.judulID;
+                const descItem = currentLang === 'EN' ? item.descEN : item.descID;
+                htmlKonten += buatBlokAdat(judulItem, item.img, info.fallbackImg, descItem);
+            });
+
+            elIsi.innerHTML = htmlKonten;
+            modal.style.display = 'flex';
+        }
+
+        function tutupDetail() {
+            document.getElementById('modalDetail').style.display = 'none';
+            activeProvinceKey = null;
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalDetail');
+            if (event.target === modal) {
+                tutupDetail();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('nusalingo_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.documentElement.style.fontSize = currentFontSize + 'px';
+            applyLanguageUI();
+        });
+    </script>
+</body>
+</html>

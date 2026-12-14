@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://soft-youtiao-f4acb5.netlify.app/sitemap.xml

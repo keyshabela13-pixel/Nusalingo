@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" style="font-size: 16px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusalingo</title>
+</head>
+    <style>
+        [data-theme="dark"] {
+            --primary: #5c2c16;
+            --secondary: #b86b3b;
+            --accent: #d4a373;
+            --text: #fefae0;
+            --text-muted: #ccd5ae;
+            --card-bg: rgba(43, 28, 20, 0.9);
+            --card-hover: rgba(58, 38, 27, 0.95);
+            --nav-bg: rgba(92, 44, 22, 0.95);
+            --body-gradient: linear-gradient(rgba(43, 28, 20, 0.45), rgba(30, 18, 10, 0.6));
+            --chip-bg: rgba(92, 44, 22, 0.85);
+            --chip-active: #b86b3b;
+            --modal-bg: #2b1c14;
+        }
+        [data-theme="light"] {
+            --primary: #8d5b4c;
+            --secondary: #a65d37;
+            --accent: #b0572b;
+            --text: #2b1c14;
+            --text-muted: #5c4033;
+            --card-bg: rgba(255, 253, 245, 0.92);
+            --card-hover: rgba(255, 255, 255, 0.98);
+            --nav-bg: rgba(245, 235, 220, 0.95);
+            --body-gradient: linear-gradient(rgba(240, 230, 210, 0.4), rgba(220, 205, 185, 0.5));
+            --chip-bg: rgba(220, 205, 185, 0.85);
+            --chip-active: #a65d37;
+            --modal-bg: #fffdf5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background 0.3s, color 0.3s; }
+        body {
+            background: var(--body-gradient), url('background2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        nav {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; letter-spacing: 1px; color: var(--accent); }
+        .nav-links { list-style: none; display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; transition: color 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--accent); }
+        .personalization-controls {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            background: rgba(0,0,0,0.15);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+        }
+        .control-btn {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .control-btn:hover { background: var(--accent); color: white; }
+        .main-container {
+            max-width: 1100px;
+            margin: 2rem auto 4rem auto;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+        .hero-section {
+            text-align: center;
+            max-width: 900px;
+            margin: 2rem auto 0 auto;
+            padding: 2.5rem 2rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        }
+        .welcome-greeting {
+            font-size: 0.95rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: inline-block;
+            background: rgba(212, 163, 115, 0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 163, 115, 0.3);
+        }
+        .hero-content h1 {
+            font-size: 2.6rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+            text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .hero-content p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 500;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .gacha-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.05rem;
+            border: 1px solid var(--accent);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .gacha-box:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 28px rgba(212, 163, 115, 0.4);
+        }
+        .section-title {
+            color: var(--accent);
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid rgba(212, 163, 115, 0.3);
+            padding-bottom: 10px;
+        }
+        .trivia-card {
+            background: var(--card-bg);
+            border: 1px solid var(--accent);
+            border-radius: 18px;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .trivia-icon {
+            font-size: 2.5rem;
+            background: rgba(212, 163, 115, 0.15);
+            padding: 0.8rem;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+        }
+        .trivia-content h3 {
+            color: var(--accent);
+            font-size: 1.15rem;
+            margin-bottom: 0.3rem;
+        }
+        .trivia-content p {
+            color: var(--text);
+            font-size: 0.98rem;
+        }
+        .gallery-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+        }
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .hero-badge-container {
+            display: flex;
+            gap: 10px;
+        }
+        .hero-badge {
+            background: var(--chip-bg);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .hero-badge:hover, .hero-badge.active {
+            background: var(--secondary);
+            color: #ffffff;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .hero-gallery-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .hero-gallery-display::-webkit-scrollbar { width: 6px; }
+        .hero-gallery-display::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+        .gallery-item {
+            height: 140px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            background-color: rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .gallery-item:hover { transform: scale(1.05); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        .map-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+        }
+        .map-container {
+            background: rgba(0,0,0,0.25);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(212, 163, 115, 0.2);
+            text-align: center;
+        }
+        .map-points {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1.2rem;
+        }
+        .map-chip {
+            background: var(--chip-bg);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .map-chip:hover { background: var(--secondary); color: white; }
+        .map-preview-info {
+            margin-top: 1.2rem;
+            padding: 1rem;
+            background: rgba(212, 163, 115, 0.1);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text);
+            border-left: 4px solid var(--accent);
+            text-align: left;
+        }
+        .micro-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .micro-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        .micro-card:hover { transform: translateY(-5px); }
+        .micro-card h3 { color: var(--accent); font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+        .micro-card p { font-size: 0.95rem; color: var(--text-muted); }
+        .micro-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .micro-list li {
+            font-size: 0.9rem;
+            color: var(--text);
+            background: rgba(0,0,0,0.2);
+            padding: 0.6rem 0.9rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--secondary);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: var(--modal-bg);
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-header {
+            font-size: 1.4rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .modal-body {
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        .modal-close-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.8rem;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-close-btn:hover { background: var(--accent); }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(20, 12, 8, 0.9);
+            color: var(--text-muted);
+            border-top: 1px solid rgba(212, 163, 115, 0.2);
+        }
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2rem; }
+            .trivia-card { flex-direction: column; text-align: center; }
+            .gallery-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Nusalingo</div>
+        <ul class="nav-links">
+            <li><a href="Beranda.html" id="nav-beranda">Beranda</a></li>
+            <li><a href="Jelajahi Provinsi.html" id="nav-jelajahi">Jelajahi Provinsi</a></li>
+            <li><a onclick="toggleLanguage()" id="bilingual-nav">Bilingual (ID)</a></li>
+            <li><a href="Pencarian.html" id="nav-pencarian">Pencarian</a></li>
+            <li><a href="Quiz.html">Quiz</a></li>
+        </ul>
+        <div class="personalization-controls">
+            <button class="control-btn" onclick="toggleTheme()" title="Ganti Mode Gelap/Terang">🌓 Theme</button>
+            <button class="control-btn" onclick="changeFontSize('decrease')" title="Kecilkan Teks">A-</button>
+            <button class="control-btn" onclick="changeFontSize('increase')" title="Besarkan Teks">A+</button>
+        </div>
+    </nav>
+    <div class="main-container">
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="welcome-greeting" id="welcome-greeting">👋 Selamat datang, Penjelajah Budaya! Mari merajut kembali kisah dan warisan luhur bangsa bersama kami.</div>
+                <h1 id="hero-headline">Jelajahi Kekayaan Budaya Indonesia dalam Genggaman</h1>
+                <p id="hero-desc">NUSALINGO adalah platform pengenalan budaya berbasis web interaktif dengan dukungan fitur bilingual (Indonesia & Inggris). Kami hadir untuk merayakan keindahan tradisi, ragam seni, keunikan bahasa, serta kearifan lokal Nusantara agar dapat diakses dengan mudah oleh generasi muda dan masyarakat global secara estetik dan menyenangkan.</p>
+                
+                <div class="gacha-box" id="gacha-btn" onclick="triggerGacha()">
+                    🎲 Kejutkan Saya dengan Ilmu Baru!
+                </div>
+            </div>
+        </section>
+        <div class="trivia-card">
+            <div class="trivia-icon">💡</div>
+            <div class="trivia-content">
+                <h3 id="trivia-title">Fakta Budaya Nusantara Hari Ini</h3>
+                <p id="daily-trivia-text">Memuat fakta menarik seputar budaya Indonesia...</p>
+            </div>
+        </div>
+        <section class="gallery-section">
+            <div class="gallery-header">
+                <div>
+                    <h2 style="color: var(--accent); font-size: 1.4rem;" id="gallery-title">🏛️ Koleksi Galeri Nusantara</h2>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); font-style: italic;" id="hero-quote">“Kenali warisan leluhur, bangun kebanggaan bangsa.”</p>
+                </div>
+                <div class="hero-badge-container">
+                    <span class="hero-badge active" id="badge-batik" onclick="showGallery('batik', this)">Motif Batik</span>
+                    <span class="hero-badge" id="badge-rumah" onclick="showGallery('rumah', this)">Rumah Adat</span>
+                </div>
+            </div>
+            <div class="hero-gallery-display" id="galleryContainer">
+            </div>
+        </section>
+        <section class="map-section">
+            <h2 style="color: var(--accent); font-size: 1.3rem; margin-bottom: 0.5rem;" id="map-section-title">🗺️ Jelajahi Nusantara secara Interaktif</h2>
+            <p style="font-size: 0.95rem; color: var(--text-muted);" id="map-section-desc">Pilih salah satu wilayah untuk melihat sekilas pesona budayanya:</p>
+            <div class="map-container" style="margin-top: 1rem;">
+                <div class="map-points">
+                    <button class="map-chip" onclick="showMapInfo('Sumatera')">🏝️ Sumatera</button>
+                    <button class="map-chip" onclick="showMapInfo('Jawa')">🌋 Jawa</button>
+                    <button class="map-chip" onclick="showMapInfo('Bali & Nusa Tenggara')">🏖️ Bali & Nusa Tenggara</button>
+                    <button class="map-chip" onclick="showMapInfo('Kalimantan')">🪵 Kalimantan</button>
+                    <button class="map-chip" onclick="showMapInfo('Sulawesi')">🌊 Sulawesi</button>
+                    <button class="map-chip" onclick="showMapInfo('Papua')">🏔️ Papua</button>
+                </div>
+                <div class="map-preview-info" id="map-info">
+                    Klik salah satu pulau di atas untuk menjelajahi keunikan budaya daerahnya!
+                </div>
+            </div>
+        </section>
+        <div>
+            <div class="section-title">
+                <span id="micro-main-title">✨ Micro-Learning & Infografis Seru</span>
+            </div>
+            <div class="micro-grid">
+                <div class="micro-card">
+                    <h3 id="micro-card1-title">🎨 Edukasi Budaya & Trivia</h3>
+                    <p id="micro-card1-desc">Eksplorasi kilat ragam kekayaan nusantara melalui infografis visual yang estetik, interaktif, dan penuh warna:</p>
+                    <ul class="micro-list">
+                        <li><b id="micro-c1-item1-b">Makna Filosofis Kain:</b> <span id="micro-c1-item1-t">Mengupas cerita luhur dan doa di balik corak batik serta tenun tradisional.</span></li>
+                        <li><b id="micro-c1-item2-b">Arsitektur Vernakular:</b> <span id="micro-c1-item2-t">Keunikan konstruksi rumah adat tahan gempa warisan leluhur.</span></li>
+                        <li><b id="micro-c1-item3-b">Trivia Bahasa Nusantara:</b> <span id="micro-c1-item3-t">Fakta unik kekayaan dialek dan sastra dari Sabang sampai Merauke.</span></li>
+                    </ul>
+                </div>
+                <div class="micro-card">
+                    <h3 id="micro-card2-title">📚 Peta Pikiran & Tips Belajar Efektif</h3>
+                    <p id="micro-card2-desc">Kumpulan trik visual dan metode ringkas agar proses belajarmu semakin produktif dan menyenangkan:</p>
+                    <ul class="micro-list">
+                        <li><b id="micro-c2-item1-b">Visual Note-Taking:</b> <span id="micro-c2-item1-t">Trik menyulap catatan biasa menjadi mind-mapping yang penuh warna dan mudah diingat.</span></li>
+                        <li><b id="micro-c2-item2-b">Manajemen Tugas Estetik:</b> <span id="micro-c2-item2-t">Panduan merapikan jadwal belajar dan mengorganisasi tugas harian tanpa stres.</span></li>
+                        <li><b id="micro-c2-item3-b">Slide Presentasi Menarik:</b> <span id="micro-c2-item3-t">Tips mendesain tata letak presentasi budaya yang rapi, profesional, dan memukau.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="gachaModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-gacha-header">🎲 Kejutkan Saya dengan Ilmu Baru!</div>
+            <div class="modal-body" id="gachaModalText">
+                Memuat fakta unik...
+            </div>
+            <button class="modal-close-btn" id="modal-gacha-close" onclick="closeGachaModal()">Tutup & Pelajari Lagi</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Nusalingo. All Rights Reserved.</p>
+    </footer>
+    <script>
+        const galleriesData = {
+            batik: [
+                "a.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg", "h.jpg", "i.jpg", "motif1.jpg", "motif2.jpg", "motif3.jpg", "motif4.jpg", "motif5.jpg", "motif6.jpg", "motif7.jpg", "motif8.jpg", "motif9.jpg", "motif10.jpg", "ao.jpg", "do.jpg", "ho.jpg", "po.jpg", "ro.jpg", "ko.jpg", "l.jpg", "f.jpg", "v.jpg", "o.jpg", "u.jpg" 
+            ],
+            rumah: [
+                "hh.jpg", "ii.jpg", "gg.jpg", "bb.jpg", "ss.jpg", "homee.jpg", "ll.jpg", "uu.jpg", "kk.jpg", "images.jpg","batung.jpg", "ja.jpg", "ac.jpg", "beng.jpg", "ri.jpg", "sel.jpg", "bar.jpg", "sutara.jpg", "de.jpg"
+            ]
+        };
+
+        const gachaFacts = {
+            ID: [
+                "Tahukah Anda? Bahasa Indonesia berakar dari Bahasa Melayu Riau yang dahulu difungsikan sebagai lingua franca perdagangan antar-pulau.",
+                "Tahukah Anda? Terdapat lebih dari 700 bahasa daerah yang masih hidup dan dituturkan di seluruh kepulauan Nusantara.",
+                "Tahukah Anda? Musik tradisional Sasando dari Pulau Rote dimainkan dengan cara dipetik menggunakan lembaran daun lontar kering.",
+                "Tahukah Anda? Candi Borobudur dibangun tanpa menggunakan satu pun semen atau paku perekat, melainkan teknik kunci interlock batu.",
+                "Tahukah Anda? Angklung diakui oleh UNESCO sebagai Warisan Budaya Takbenda Manusia sejak tahun 2010.",
+                "Tahukah Anda? Kain Tenun Ikat Sikka dari Nusa Tenggara Timur menggunakan pewarna alami dari akar, kulit kayu, dan daun tumbuhan lokal.",
+                "Tahukah Anda? Perahu Phinisi asal Sulawesi Selatan telah diakui oleh UNESCO sebagai Warisan Budaya Takbenda Dunia pada kategori Warisan Budaya Maritim.",
+                "Tahukah Anda? Tari Saman dari Gayo, Aceh, dinobatkan sebagai Warisan Budaya Takbenda UNESCO karena kekompakan gerak dan filosofi kebersamaannya.",
+                "Tahukah Anda? Keris Indonesia tidak hanya berfungsi sebagai senjata tradisional, tetapi juga diakui oleh UNESCO sebagai Karya Agung Warisan Kemanusiaan Lisan dan Nonbendawi.",
+                "Tahukah Anda? Rumah adat Honai khas Papua sengaja dibangun dengan bentuk atap melingkar dari jerami untuk menghangatkan suhu ruangan di tengah pegunungan yang dingin."
+            ],
+            EN: [
+                "Did you know? Indonesian originates from Riau Malay, which served as a trade lingua franca across the archipelago.",
+                "Did you know? There are over 700 living regional languages spoken throughout the Indonesian archipelago.",
+                "Did you know? The traditional Sasando music instrument from Rote Island is played by plucking strings attached to dried lontar leaves.",
+                "Did you know? Borobudur Temple was constructed without any cement or mortar, using an interlocking stone mechanism.",
+                "Did you know? Angklung was recognized by UNESCO as an Intangible Cultural Heritage of Humanity in 2010.",
+                "Did you know? Sikka Woven Ikat Cloth from East Nusa Tenggara uses natural dyes made from local roots, bark, and leaves.",
+                "Did you know? The Phinisi boat from South Sulawesi was inscribed on UNESCO's Representative List of Intangible Cultural Heritage in 2017.",
+                "Did you know? The Saman Dance from Gayo, Aceh, is named a UNESCO Intangible Cultural Heritage due to its synchronized movements and philosophy of togetherness.",
+                "Did you know? The Indonesian Keris is recognized by UNESCO as a Masterpiece of the Oral and Intangible Heritage of Humanity.",
+                "Did you know? Papua's traditional Honai house is designed with a circular straw roof to keep indoor temperatures warm in the cold highlands."
+            ]
+        };
+
+        const mapData = {
+            ID: {
+                'default': 'Klik salah satu pulau di atas untuk menjelajahi keunikan budaya daerahnya!',
+                'Sumatera': '<b>Sumatera:</b> Kaya akan tradisi ukiran Rumah Gadang, Tari Saman yang mendunia, serta ragam motif kain Songket nan megah.',
+                'Jawa': '<b>Jawa:</b> Terkenal dengan filosofi Batik, seni pertunjukan Wayang Kulit, serta keagungan arsitektur Candi Borobudur dan Prambanan.',
+                'Bali & Nusa Tenggara': '<b>Bali & Nusa Tenggara:</b> Dikenal dengan keindahan Tari Kecak, alat musik petik Sasando, dan tenun ikat khas Flores.',
+                'Kalimantan': '<b>Kalimantan:</b> Memiliki kebudayaan Dayak yang khas, tarian kancet papatai, serta rumah panjang Lamin.',
+                'Sulawesi': '<b>Sulawesi:</b> Terkenal dengan arsitektur rumah Tongkonan Toraja, perahu tradisional Phinisi, dan tari Pakarena.',
+                'Papua': '<b>Papua:</b> Kaya akan tradisi ukiran kayu Asmat, alat musik Tifa, serta rumah adat Honai.'
+            },
+            EN: {
+                'default': 'Click one of the islands above to explore its unique regional culture!',
+                'Sumatera': '<b>Sumatra:</b> Rich in Rumah Gadang carving traditions, world-renowned Saman Dance, and magnificent Songket fabrics.',
+                'Jawa': '<b>Java:</b> Famous for Batik philosophy, Wayang Kulit shadow puppetry, and majestic Borobudur and Prambanan temple architecture.',
+                'Bali & Nusa Tenggara': '<b>Bali & Nusa Tenggara:</b> Known for the Kecak Dance, Sasando string instrument, and Flores traditional ikat weaving.',
+                'Kalimantan': '<b>Kalimantan:</b> Features distinct Dayak culture, Kancet Papatai dance, and Lamin longhouses.',
+                'Sulawesi': '<b>Sulawesi:</b> Celebrated for Toraja Tongkonan architecture, traditional Phinisi schooners, and Pakarena dance.',
+                'Papua': '<b>Papua:</b> Rich in Asmat woodcarving traditions, Tifa percussion, and traditional Honai dwellings.'
+            }
+        };
+
+        let currentLang = 'ID';
+        let currentSelectedRegion = null;
+
+        window.onload = function() {
+            const defaultBadge = document.querySelector('.hero-badge');
+            if(defaultBadge) {
+                showGallery('batik', defaultBadge);
+            }
+            updateTrivia();
+        };
+
+        function updateTrivia() {
+            const facts = gachaFacts[currentLang];
+            const randomTrivia = facts[Math.floor(Math.random() * facts.length)];
+            document.getElementById('daily-trivia-text').innerText = randomTrivia;
+        }
+
+        function showGallery(type, element) {
+            document.querySelectorAll('.hero-badge').forEach(badge => badge.classList.remove('active'));
+            element.classList.add('active');
+            const container = document.getElementById('galleryContainer');
+            container.innerHTML = ''; 
+            galleriesData[type].forEach(url => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.innerHTML = `<img src="${url}" alt="Galeri Budaya">`;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+        }
+
+        let currentFontSize = 16;
+        function changeFontSize(action) {
+            if(action === 'increase' && currentFontSize < 20) {
+                currentFontSize += 1;
+            } else if(action === 'decrease' && currentFontSize > 13) {
+                currentFontSize -= 1;
+            }
+            document.documentElement.style.fontSize = currentFontSize + 'px';
+        }
+
+        function triggerGacha() {
+            const facts = gachaFacts[currentLang];
+            const randomFact = facts[Math.floor(Math.random() * facts.length)];
+            document.getElementById('gachaModalText').innerText = randomFact;
+            document.getElementById('gachaModal').classList.add('active');
+        }
+
+        function closeGachaModal() {
+            document.getElementById('gachaModal').classList.remove('active');
+        }
+
+        function showMapInfo(region) {
+            currentSelectedRegion = region;
+            const infoBox = document.getElementById('map-info');
+            infoBox.innerHTML = mapData[currentLang][region] || mapData[currentLang]['default'];
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ID' ? 'EN' : 'ID';
+            document.getElementById('bilingual-nav').innerText = currentLang === 'ID' ? 'Bilingual (ID)' : 'Bilingual (EN)';
+            
+            document.getElementById('nav-beranda').innerText = currentLang === 'EN' ? 'Home' : 'Beranda';
+            document.getElementById('nav-jelajahi').innerText = currentLang === 'EN' ? 'Explore Province' : 'Jelajahi Provinsi';
+            document.getElementById('nav-pencarian').innerText = currentLang === 'EN' ? 'Search' : 'Pencarian';
+
+            if (currentLang === 'EN') {
+                document.getElementById('welcome-greeting').innerText = "👋 Welcome, Cultural Explorer! Let's weave back the stories and noble heritage of the nation with us.";
+                document.getElementById('hero-headline').innerText = "Explore Indonesia's Cultural Heritage in Your Hands";
+                document.getElementById('hero-desc').innerText = "NUSALINGO is an interactive web-based cultural introduction platform featuring bilingual support (Indonesian & English). We are here to celebrate traditional arts, unique languages, and local wisdom so they can be easily accessed by the younger generation and the global community aesthetically and enjoyably.";
+                document.getElementById('gacha-btn').innerText = "🎲 Surprise Me with New Knowledge!";
+                
+                document.getElementById('trivia-title').innerText = "Nusantara Cultural Fact of the Day";
+
+                document.getElementById('gallery-title').innerText = "🏛️ Archipelago Gallery Collection";
+                document.getElementById('hero-quote').innerText = "“Discover ancestral heritage, build national pride.”";
+                document.getElementById('badge-batik').innerText = "Batik Motifs";
+                document.getElementById('badge-rumah').innerText = "Traditional Houses";
+
+                document.getElementById('map-section-title').innerText = "🗺️ Interactively Explore the Archipelago";
+                document.getElementById('map-section-desc').innerText = "Select a region to glimpse its cultural charm:";
+
+                document.getElementById('micro-main-title').innerText = "✨ Micro-Learning & Exciting Infographics";
+                document.getElementById('micro-card1-title').innerText = "🎨 Cultural Education & Trivia";
+                document.getElementById('micro-card1-desc').innerText = "Quick exploration of the archipelago's rich heritage through aesthetic, interactive, and colorful visual infographics:";
+                document.getElementById('micro-c1-item1-b').innerText = "Philosophical Meaning of Fabrics:";
+                document.getElementById('micro-c1-item1-t').innerText = " Uncovering noble stories and prayers behind batik and traditional weaving patterns.";
+                document.getElementById('micro-c1-item2-b').innerText = "Vernacular Architecture:";
+                document.getElementById('micro-c1-item2-t').innerText = " The unique earthquake-resistant construction of ancestral traditional houses.";
+                document.getElementById('micro-c1-item3-b').innerText = "Archipelago Language Trivia:";
+                document.getElementById('micro-c1-item3-t').innerText = " Unique facts about dialect and literary richness from Sabang to Merauke.";
+
+                document.getElementById('micro-card2-title').innerText = "📚 Mind Maps & Effective Study Tips";
+                document.getElementById('micro-card2-desc').innerText = "A collection of visual tricks and concise methods to make your learning process more productive and fun:";
+                document.getElementById('micro-c2-item1-b').innerText = "Visual Note-Taking:";
+                document.getElementById('micro-c2-item1-t').innerText = " Tricks to turn ordinary notes into colorful, memorable mind maps.";
+                document.getElementById('micro-c2-item2-b').innerText = "Aesthetic Task Management:";
+                document.getElementById('micro-c2-item2-t').innerText = " A guide to organizing study schedules and daily tasks stress-free.";
+                document.getElementById('micro-c2-item3-b').innerText = "Engaging Presentation Slides:";
+                document.getElementById('micro-c2-item3-t').innerText = " Tips for designing neat, professional, and stunning cultural presentation layouts.";
+                document.getElementById('modal-gacha-header').innerText = "🎲 Surprise Me with New Knowledge!";
+                document.getElementById('modal-gacha-close').innerText = "Close & Learn More";
+            } else {
+                document.getElementById('welcome-greeting').innerText = "👋 Selamat datang, Penjelajah Budaya! Mari merajut kembali kisah dan warisan luhur bangsa bersama kami.";
+                document.getElementById('hero-headline').innerText = "Jelajahi Kekayaan Budaya Indonesia dalam Genggaman";
+                document.getElementById('hero-desc').innerText = "NUSALINGO adalah platform pengenalan budaya berbasis web interaktif dengan dukungan fitur bilingual (Indonesia & Inggris). Kami hadir untuk merayakan keindahan tradisi, ragam seni, keunikan bahasa, serta kearifan lokal Nusantara agar dapat diakses dengan mudah oleh generasi muda dan masyarakat global secara estetik dan menyenangkan.";
+                document.getElementById('gacha-btn').innerText = "🎲 Kejutkan Saya dengan Ilmu Baru!";
+                document.getElementById('trivia-title').innerText = "Fakta Budaya Nusantara Hari Ini";
+                document.getElementById('gallery-title').innerText = "🏛️ Koleksi Galeri Nusantara";
+                document.getElementById('hero-quote').innerText = "“Kenali warisan leluhur, bangun kebanggaan bangsa.”";
+                document.getElementById('badge-batik').innerText = "Motif Batik";
+                document.getElementById('badge-rumah').innerText = "Rumah Adat";
+                document.getElementById('map-section-title').innerText = "🗺️ Jelajahi Nusantara secara Interaktif";
+                document.getElementById('map-section-desc').innerText = "Pilih salah satu wilayah untuk melihat sekilas pesona budayanya:";
+                document.getElementById('micro-main-title').innerText = "✨ Micro-Learning & Infografis Seru";
+                document.getElementById('micro-card1-title').innerText = "🎨 Edukasi Budaya & Trivia";
+                document.getElementById('micro-card1-desc').innerText = "Eksplorasi kilat ragam kekayaan nusantara melalui infografis visual yang estetik, interaktif, dan penuh warna:";
+                document.getElementById('micro-c1-item1-b').innerText = "Makna Filosofis Kain:";
+                document.getElementById('micro-c1-item1-t').innerText = " Mengupas cerita luhur dan doa di balik corak batik serta tenun tradisional.";
+                document.getElementById('micro-c1-item2-b').innerText = "Arsitektur Vernakular:";
+                document.getElementById('micro-c1-item2-t').innerText = " Keunikan konstruksi rumah adat tahan gempa warisan leluhur.";
+                document.getElementById('micro-c1-item3-b').innerText = "Trivia Bahasa Nusantara:";
+                document.getElementById('micro-c1-item3-t').innerText = " Fakta unik kekayaan dialek dan sastra dari Sabang sampai Merauke.";
+                document.getElementById('micro-card2-title').innerText = "📚 Peta Pikiran & Tips Belajar Efektif";
+                document.getElementById('micro-card2-desc').innerText = "Kumpulan trik visual dan metode ringkas agar proses belajarmu semakin produktif dan menyenangkan:";
+                document.getElementById('micro-c2-item1-b').innerText = "Visual Note-Taking:";
+                document.getElementById('micro-c2-item1-t').innerText = " Trik menyulap catatan biasa menjadi mind-mapping yang penuh warna dan mudah diingat.";
+                document.getElementById('micro-c2-item2-b').innerText = "Manajemen Tugas Estetik:";
+                document.getElementById('micro-c2-item2-t').innerText = " Panduan merapikan jadwal belajar dan mengorganisasi tugas harian tanpa stres.";
+                document.getElementById('micro-c2-item3-b').innerText = "Slide Presentasi Menarik:";
+                document.getElementById('micro-c2-item3-t').innerText = " Tips mendesain tata letak presentasi budaya yang rapi, profesional, dan memukau.";
+                document.getElementById('modal-gacha-header').innerText = "🎲 Kejutkan Saya dengan Ilmu Baru!";
+                document.getElementById('modal-gacha-close').innerText = "Tutup & Pelajari Lagi";
+            }
+            updateTrivia();
+            const infoBox = document.getElementById('map-info');
+            if (currentSelectedRegion) {
+                infoBox.innerHTML = mapData[currentLang][currentSelectedRegion];
+            } else {
+                infoBox.innerHTML = mapData[currentLang]['default'];
+            }
+        }
+    </script>
+</body>
+</html>
